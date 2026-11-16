@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>موشن Dark Red</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="موشن جرافيك على Dark Red لستيف لايسي: مشغّل موسيقى، كلمات تظهر كلمة كلمة، نص ضخم، فقاعة رسالة، وغلاف الأغنية. يُصدَّر 1080×1920 لتيك توك.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Figtree:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@1,900&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* Layout: the video screen on one side (9:16 phone or 16:9 monitor), song / words / export cards on the other; stacks on phones. One dark editing-suite look, same family as استوديو 9:16. */
+:root{
+  color-scheme:dark;
+  --bg:#100D10; --surface:#1A1518; --surface-2:#241D21; --line:#352B30;
+  --fg:#F4EFF1; --muted:#A99CA2; --faint:#76696F;
+  --hot:#E3274B; --hot-soft:#3B1119; --cool:#38D9D3; --cool-soft:#11302F;
+  --ok:#4ADE80; --ok-soft:#12301E; --bad:#F87171; --bad-soft:#3A1717;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --f-lat:"Figtree","Helvetica Neue",Arial,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--fg)}
+body{margin:0;font-family:var(--f-body);font-size:15px;line-height:1.65;direction:rtl}
+a{color:var(--cool)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cool);outline-offset:2px;border-radius:6px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.lat{font-family:var(--f-lat);direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+
+header.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.logo{width:46px;height:46px;flex:none}
+.hero h1{font-size:1.7rem}
+.hero h1 .lat{color:var(--hot);font-weight:800}
+.hero p{margin:2px 0 0;color:var(--muted);max-width:66ch}
+
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:start}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.grid.wide .stage{position:static}
+.screen{position:relative;width:100%;max-width:360px;aspect-ratio:9/16;border-radius:26px;background:#000;border:2px solid var(--line);overflow:hidden}
+.grid.wide .screen{max-width:100%;aspect-ratio:16/9;border-radius:14px}
+.screen canvas{display:block;width:100%;height:100%}
+.screen .err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px;max-width:360px;direction:ltr}
+.grid.wide .transport{max-width:100%}
+.transport input[type=range]{flex:1;min-width:0;accent-color:var(--hot)}
+.icon-btn{width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:18px;height:18px}
+.clock{font-size:.82rem;color:var(--muted);min-width:9ch;text-align:center}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card + .card{margin-top:16px}
+.card h2{font-size:1.08rem;margin-bottom:6px}
+.card .sub{margin:0 0 14px;color:var(--muted);font-size:.86rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:.84rem;color:var(--muted);min-width:0}
+.field.full{grid-column:1/-1}
+.field input[type=text],.field input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--fg)}
+.field input.lat,.field input.num{text-align:left}
+.field small{color:var(--faint);font-size:.76rem}
+.color-row{display:flex;gap:8px;align-items:center}
+.color-row input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:3px;cursor:pointer}
+.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.file input{max-width:100%;font-size:.84rem;color:var(--muted)}
+.file input::file-selector-button{font:inherit;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:9px;padding:8px 12px;margin-inline-end:10px;cursor:pointer}
+.status{font-size:.82rem;color:var(--muted)}
+.status.ok{color:var(--ok)}
+
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:7px 6px;cursor:pointer;font-size:.84rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+
+.btn{border:0;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;background:var(--hot);color:#fff;box-shadow:3px 3px 0 #6E0F22}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);box-shadow:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.tap{width:100%;margin-top:12px;padding:18px;font-size:1.05rem}
+.tap .lat{font-weight:800}
+
+.cues{display:grid;gap:12px;margin-top:14px}
+.cue-group b{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:6px}
+.cue-row{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;justify-content:flex-end}
+.cue{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:4px 4px 4px 10px}
+.cue.next{border-color:var(--hot);background:var(--hot-soft)}
+.cue span{font-family:var(--f-lat);font-weight:700;font-size:.86rem;white-space:nowrap}
+.cue input{width:68px;background:transparent;border:0;border-inline-start:1px solid var(--line);padding:4px 6px;font-family:var(--f-num);font-size:.8rem;color:var(--fg);text-align:left}
+
+.steps{margin:0;padding-inline-start:22px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
+.steps b{color:var(--fg);font-weight:600}
+.progress{margin-top:14px}
+.bar{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6E0F22,var(--hot));transition:width .15s}
+.result{margin-top:14px;border-radius:10px;padding:12px 14px;background:var(--ok-soft);border:1px solid rgba(74,222,128,.3);font-size:.88rem}
+.result.err{background:var(--bad-soft);border-color:rgba(248,113,113,.3)}
+.foot{margin-top:28px;color:var(--faint);font-size:.8rem}
+
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--fg)}
+.results{display:grid;gap:8px;margin-top:12px}
+.result-item{display:flex;align-items:center;gap:12px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;direction:ltr;text-align:left}
+.result-item:hover,.result-item:focus-visible{border-color:var(--hot)}
+.result-item img{width:48px;height:48px;border-radius:7px;flex:none;background:var(--surface-2);object-fit:cover}
+.result-item .meta{min-width:0;display:flex;flex-direction:column;flex:1}
+.result-item b,.result-item small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.result-item b{font-family:var(--f-lat),var(--f-body);font-weight:700}
+.result-item small{color:var(--muted)}
+.result-item .dur{font-family:var(--f-num);font-size:.78rem;color:var(--faint)}
+.auto-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;font-size:.88rem}
+.auto-steps li{display:flex;gap:10px;align-items:center;color:var(--faint)}
+.auto-steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.auto-steps li.active{color:var(--fg)}
+.auto-steps li.active::before{border-color:var(--hot);border-top-color:transparent;animation:spin .8s linear infinite}
+.auto-steps li.done{color:var(--muted)}
+.auto-steps li.done::before{background:var(--ok);border-color:var(--ok)}
+.auto-steps li.fail{color:var(--bad)}
+.auto-steps li.fail::before{background:var(--bad);border-color:var(--bad)}
+.auto-steps li span{margin-inline-start:auto;font-size:.8rem;color:var(--faint);unicode-bidi:plaintext}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.auto-steps li.active::before{animation:none}}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static;display:flex;flex-direction:column;align-items:center}
+  .screen{max-width:min(360px,100%)}
+  .transport{width:100%;max-width:min(360px,100%)}
+  .grid.wide .transport{max-width:100%}
+}
+@media (max-width:460px){ .fields{grid-template-columns:minmax(0,1fr)} }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <svg class="logo" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="#2A0B12"/><circle cx="23" cy="23" r="13" fill="#E3274B"/><g fill="#1A0509"><rect x="15.5" y="19" width="3" height="8" rx="1.5"/><rect x="21.5" y="15.5" width="3" height="15" rx="1.5"/><rect x="27.5" y="18" width="3" height="10" rx="1.5"/></g></svg>
+    <div>
+      <h1>موشن <span class="lat">Dark Red</span></h1>
+      <p>نفس فكرة المقطع: مشغّل موسيقى، كلمات تظهر كلمة كلمة، نص ضخم، فقاعة رسالة، ثم غلاف الأغنية. يبدأ على <span class="lat">Dark Red</span> لستيف لايسي، وتقدر تبحث عن أي أغنية ثانية، ويُصدَّر بمقاس 1080×1920 جاهزًا لتيك توك.</p>
+    </div>
+  </header>
+
+  <div class="grid" id="grid">
+    <section class="stage" aria-label="المعاينة">
+      <div class="screen" id="screen"><canvas id="stage" width="540" height="960" aria-label="معاينة الموشن"></canvas></div>
+      <div class="transport">
+        <button class="icon-btn" id="playBtn" type="button" aria-label="تشغيل/إيقاف">
+          <svg id="icoPlay" viewBox="0 0 24 24" hidden><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+          <svg id="icoPause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>
+        </button>
+        <input type="range" id="scrub" min="0" max="19" step="0.01" value="0" aria-label="موضع المقطع">
+        <span class="clock num" id="clock">0:00 / 0:19</span>
+      </div>
+    </section>
+
+    <div class="panel">
+      <section class="card" id="findCard">
+        <h2>ابحث عن أغنية</h2>
+        <p class="sub">اكتب اسم الأغنية ويفضّل معه اسم الفنان. الصفحة تجيب المقطع الرسمي للأغنية (30 ثانية) وكلماتها، وتسمع الغناء لتضبط كل كلمة على وقتها، ثم تركّب الموشن والصوت.</p>
+        <form class="search" id="searchForm" role="search">
+          <input type="search" id="q" placeholder="مثلاً: Dark Red Steve Lacy" dir="auto" autocomplete="off" aria-label="اسم الأغنية">
+          <button class="btn" type="submit" id="searchBtn">ابحث</button>
+        </form>
+        <div class="results" id="results"></div>
+        <ol class="auto-steps" id="autoSteps" hidden>
+          <li id="st-lyr">الكلمات <span></span></li>
+          <li id="st-aud">مقطع الأغنية <span></span></li>
+          <li id="st-sync">مزامنة الكلمات مع الغناء <span></span></li>
+          <li id="st-ready">تركيب الموشن <span></span></li>
+        </ol>
+        <div class="actions" id="autoTools" hidden>
+          <button class="btn ghost" type="button" id="nudgeEarly">الكلمات أبكر</button>
+          <button class="btn ghost" type="button" id="nudgeLate">الكلمات أبطأ</button>
+          <button class="btn ghost" type="button" id="nextWin">جزء آخر من الأغنية</button>
+        </div>
+        <p class="status" id="autoNote"></p>
+      </section>
+
+      <section class="card">
+        <h2>الأغنية والتوقيت</h2>
+        <p class="sub">لكل كلمة وقت ظهور بالثواني من بداية الفيديو، وتقدر تعدّله تحت. لمزامنة يدوية ارفع ملف الأغنية من جهازك واضغط الزر مع كل كلمة.</p>
+        <div class="fields">
+          <div class="field full">
+            <span>ملف الأغنية (اختياري، mp3 أو m4a)</span>
+            <div class="file"><input type="file" id="audioIn" accept="audio/*"><span class="status" id="audioStatus">بدون صوت: المعاينة صامتة</span></div>
+          </div>
+          <label class="field" for="songStart"><span>بداية الصوت داخل الملف (ثانية)</span><input type="number" id="songStart" class="num" step="0.05" min="0"></label>
+          <div class="field"><span>المقاس</span>
+            <div class="seg" role="group" aria-label="المقاس">
+              <button type="button" id="ar916" aria-pressed="true">9:16 تيك توك</button>
+              <button type="button" id="ar169" aria-pressed="false">16:9 شاشة</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" type="button" id="syncBtn">ابدأ المزامنة بالنقر</button>
+          <span class="status" id="syncStatus"></span>
+        </div>
+        <button class="btn tap" type="button" id="tapBtn" hidden>اضغط مع الكلمة: <span class="lat" id="tapWord"></span> <small>(أو زر المسافة)</small></button>
+        <div class="cues" id="cues"></div>
+      </section>
+
+      <section class="card">
+        <h2>النصوص والألوان</h2>
+        <p class="sub">الكلمات بالإنجليزي مثل الأصل. ضع النجمتين حول الكلمة التي تريدها بالخط المائل الملوّن، و<span class="num">/</span> لبدء سطر جديد.</p>
+        <div class="fields">
+          <label class="field" for="fTitle"><span>اسم الأغنية</span><input type="text" id="fTitle" class="lat" dir="ltr"></label>
+          <label class="field" for="fArtist"><span>الفنان</span><input type="text" id="fArtist" class="lat" dir="ltr"></label>
+          <label class="field full" for="fCard"><span>بطاقة الكلمات (كلمة بعد كلمة)</span><input type="text" id="fCard" class="lat" dir="ltr"></label>
+          <label class="field full" for="fKin"><span>النص الضخم</span><input type="text" id="fKin" class="lat" dir="ltr"></label>
+          <label class="field full" for="fBub"><span>فقاعة الرسالة</span><input type="text" id="fBub" class="lat" dir="ltr"></label>
+          <div class="field"><span>اللون</span><div class="color-row"><input type="color" id="fAccent" aria-label="اللون الأساسي"><span class="num status" id="accentHex"></span></div></div>
+          <div class="field"><span>غلاف الأغنية (اختياري)</span><div class="file"><input type="file" id="coverIn" accept="image/*"></div><small>بدونه يُرسم غلاف أحمر بسيط.</small></div>
+        </div>
+        <div class="actions"><button class="btn ghost" type="button" id="resetBtn">رجوع للإعدادات الأصلية</button></div>
+      </section>
+
+      <section class="card">
+        <h2>التصدير والنشر</h2>
+        <ol class="steps">
+          <li><b>صدّر الفيديو</b> من الزر تحت. يُسجَّل في الوقت الفعلي (حوالي <span class="num" id="durTxt">19</span> ثانية). إذا جبت الأغنية من البحث أو رفعت ملفها، الصوت يدخل مع الفيديو.</li>
+          <li>بدون صوت؟ في تيك توك ارفع الفيديو ثم <b>إضافة صوت</b> وابحث عن <span class="lat" id="songTxt">Dark Red · Steve Lacy</span>.</li>
+          <li>اسحب بداية الصوت إلى <b class="num" id="startTxt">0:05</b> حتى تطلع الكلمات مع الغناء.</li>
+        </ol>
+        <div class="actions">
+          <button class="btn" type="button" id="exportBtn">تصدير الفيديو</button>
+          <span class="status" id="exportInfo"></span>
+        </div>
+        <div class="progress" id="progress" hidden><div class="bar"><i id="barFill"></i></div></div>
+        <div id="result" hidden></div>
+      </section>
+      <p class="foot">الأغنية ملك أصحابها؛ الصفحة لا تحتوي على الصوت. الكلمات القصيرة المعروضة للاستخدام في مقطع معجبين.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ============================== helpers ============================== */
+const TAU = Math.PI * 2, R = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const inv = (a, b, x) => clamp((x - a) / (b - a));
+const E = {
+  lin: t => t,
+  in2: t => t * t, out2: t => 1 - (1 - t) * (1 - t),
+  in3: t => t * t * t, out3: t => 1 - Math.pow(1 - t, 3),
+  io3: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  out5: t => 1 - Math.pow(1 - t, 5),
+  outBack: t => { const s = 1.70158; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); },
+};
+function kf(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i];
+    if (t <= t1) { const [t0, v0] = keys[i - 1]; return lerp(v0, v1, E[e || 'io3']((t - t0) / ((t1 - t0) || 1))); }
+  }
+  return keys[keys.length - 1][1];
+}
+const hex2rgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb2hex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const x = hex2rgb(a), y = hex2rgb(b); return rgb2hex(x.map((v, i) => lerp(v, y[i], t))); };
+const rgba = (h, a) => { const c = hex2rgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${clamp(a)})`; };
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + String(r).padStart(2, '0'); };
+const clone = o => JSON.parse(JSON.stringify(o));
+function rr(g, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  g.beginPath(); g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+const FIG = (w, s) => `${w} ${s}px Figtree, "IBM Plex Sans Arabic", "Helvetica Neue", Arial, sans-serif`;
+const BAR = s => `800 ${s}px "Barlow Condensed", "Readex Pro", "Arial Narrow", Impact, sans-serif`;
+const PLF = s => `italic 900 ${s}px "Playfair Display", "Readex Pro", Georgia, serif`;
+const RTL_RE = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+const isRTL = s => RTL_RE.test(s || '');
+const MONO = s => `600 ${s}px "JetBrains Mono", ui-monospace, monospace`;
+
+/* ============================== config ============================== */
+const params = new URLSearchParams(location.search);
+const RENDER = params.has('render');
+const STORE = 'darkred-motion-v1';
+const DEF = {
+  title: 'Dark Red', artist: 'Steve Lacy', accent: '#d3173e', songStart: 5, songLen: 173, fileAt: 0, src: null,
+  card: 'Something bad is', kin: "'bout to / happen / to *me*", bub: "I don't know it",
+  t: { card: [6.33, 7.21, 7.65], kin: [8.09, 8.53, 8.97, 9.85, 10.29], bub: [12.34, 12.78, 13.22, 13.66] },
+};
+let CFG = clone(DEF);
+if (!RENDER) { try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.t) CFG = Object.assign(clone(DEF), s); } catch (e) {} }
+const save = () => { if (RENDER) return; try { localStorage.setItem(STORE, JSON.stringify(CFG)); } catch (e) {} };
+
+let CUES, TL, PAL;
+function fitTimes(arr, n, start, step) {
+  if (Array.isArray(arr) && arr.length === n && arr.every(Number.isFinite)) return arr;
+  return Array.from({ length: n }, (_, i) => +(start + i * step).toFixed(2));
+}
+function rebuild() {
+  const card = CFG.card.trim().split(/\s+/).filter(Boolean);
+  const kin = [];
+  CFG.kin.split('/').map(s => s.trim()).filter(Boolean).forEach((l, li) => l.split(/\s+/).forEach(w => {
+    const acc = /^\*.+\*$/.test(w); kin.push({ w: acc ? w.slice(1, -1) : w.toLocaleUpperCase('en'), line: li, acc });
+  }));
+  const bub = CFG.bub.trim().split(/\s+/).filter(Boolean);
+  if (!card.length) card.push('…'); if (!kin.length) kin.push({ w: '…', line: 0, acc: false }); if (!bub.length) bub.push('…');
+  CFG.t.card = fitTimes(CFG.t.card, card.length, 6.33, 0.44);
+  CFG.t.kin = fitTimes(CFG.t.kin, kin.length, CFG.t.card[CFG.t.card.length - 1] + 0.44, 0.44);
+  CFG.t.bub = fitTimes(CFG.t.bub, bub.length, Math.max(CFG.t.kin[CFG.t.kin.length - 1] + 1.6, 12.34), 0.44);
+  CUES = {
+    card: card.map((w, i) => ({ w, t: CFG.t.card[i] })),
+    kin: kin.map((k, i) => Object.assign({}, k, { t: CFG.t.kin[i] })),
+    bub: bub.map((w, i) => ({ w, t: CFG.t.bub[i] })),
+  };
+  const L0 = Math.max(2.5, CUES.card[0].t - 0.14), s = L0 / 6.2;
+  const K0 = Math.max(L0 + 0.4, CUES.kin[0].t - 0.06);
+  const B0 = Math.max(K0 + 0.4, CUES.bub[0].t - 0.45);
+  const A0 = Math.max(B0 + 0.6, CUES.bub[CUES.bub.length - 1].t + 0.85);
+  const O0 = A0 + 2.1, END = O0 + 2.6;
+  TL = { L0, s, K0, B0, A0, O0, END };
+  KLAY = null;
+}
+function palette() {
+  const a = CFG.accent;
+  PAL = { a, hot: mix(a, '#ffffff', .55), soft: mix(a, '#ffffff', .28), deep: mix(a, '#000000', .55), dark: mix(a, '#000000', .84), pale: mix(a, '#ffffff', .84) };
+}
+
+/* ============================== cover art ============================== */
+let coverImg = null;
+const cover = document.createElement('canvas');
+function buildCover() {
+  const S = 640; cover.width = cover.height = S; const g = cover.getContext('2d');
+  if (coverImg) {
+    const k = Math.max(S / coverImg.width, S / coverImg.height), w = coverImg.width * k, h = coverImg.height * k;
+    g.drawImage(coverImg, (S - w) / 2, (S - h) / 2, w, h); return;
+  }
+  const bg = g.createRadialGradient(S * .34, S * .36, 0, S * .5, S * .5, S * .8);
+  bg.addColorStop(0, PAL.soft); bg.addColorStop(.32, PAL.a); bg.addColorStop(.72, PAL.deep); bg.addColorStop(1, PAL.dark);
+  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'screen';
+  const lk = g.createLinearGradient(0, 0, S * .9, S * .35);
+  lk.addColorStop(0, 'rgba(255,196,170,.42)'); lk.addColorStop(.55, 'rgba(255,120,120,0)');
+  g.fillStyle = lk; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.07)'; g.fillRect(rnd() * S, rnd() * S, 1.6, 1.6); }
+  g.fillStyle = PAL.pale; g.textBaseline = 'alphabetic';
+  let fs = 96; g.font = PLF(fs); const t = CFG.title.toLowerCase();
+  while (g.measureText(t).width > S - 88 && fs > 30) { fs -= 4; g.font = PLF(fs); }
+  g.fillText(t, 44, S - 54);
+}
+function drawArt(g, x, y, s, r) { g.save(); rr(g, x, y, s, s, r); g.clip(); g.drawImage(cover, x, y, s, s); g.restore(); }
+
+/* ============================== icons ============================== */
+function softFill(g, s) { g.lineJoin = 'round'; g.lineWidth = s * .12; g.strokeStyle = g.fillStyle; g.fill(); g.stroke(); }
+function icoPlay(g, cx, cy, s) { g.beginPath(); g.moveTo(cx - s * .34, cy - s * .48); g.lineTo(cx + s * .5, cy); g.lineTo(cx - s * .34, cy + s * .48); g.closePath(); softFill(g, s); }
+function icoPause(g, cx, cy, s) { const w = s * .27, h = s * .92; rr(g, cx - s * .36, cy - h / 2, w, h, w * .3); g.fill(); rr(g, cx + s * .09, cy - h / 2, w, h, w * .3); g.fill(); }
+function icoSkip(g, cx, cy, s, dir) {
+  g.save(); g.translate(cx, cy); g.scale(dir, 1); g.beginPath();
+  g.moveTo(-s * .62, -s * .44); g.lineTo(0, 0); g.lineTo(-s * .62, s * .44); g.closePath();
+  g.moveTo(0, -s * .44); g.lineTo(s * .62, 0); g.lineTo(0, s * .44); g.closePath(); softFill(g, s * .7); g.restore();
+}
+function icoCast(g, cx, cy, r, col) {
+  g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = r * .09; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+  [.56, .32].forEach(k => { g.beginPath(); g.arc(cx, cy + r * .14, r * k, Math.PI * 1.17, Math.PI * 1.83); g.stroke(); });
+  g.beginPath(); g.moveTo(cx, cy + r * .1); g.lineTo(cx + r * .26, cy + r * .52); g.lineTo(cx - r * .26, cy + r * .52); g.closePath(); g.fill(); g.restore();
+}
+function icoLiked(g, cx, cy, r) {
+  g.save(); g.fillStyle = PAL.a; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+  g.strokeStyle = '#16060a'; g.lineWidth = r * .2; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(cx - r * .42, cy + r * .02); g.lineTo(cx - r * .1, cy + r * .34); g.lineTo(cx + r * .45, cy - r * .3); g.stroke(); g.restore();
+}
+function icoShuffle(g, cx, cy, s, col) {
+  g.save(); g.translate(cx, cy); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = s * .11; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-s * .62, -s * .36); g.bezierCurveTo(-s * .1, -s * .36, s * .05, s * .36, s * .45, s * .36);
+  g.moveTo(-s * .62, s * .36); g.bezierCurveTo(-s * .1, s * .36, s * .05, -s * .36, s * .45, -s * .36); g.stroke();
+  [-1, 1].forEach(d => { g.beginPath(); g.moveTo(s * .66, s * .36 * d); g.lineTo(s * .4, s * .36 * d - s * .2); g.lineTo(s * .4, s * .36 * d + s * .2); g.closePath(); g.fill(); });
+  g.restore();
+}
+function icoRepeat(g, cx, cy, s, col) {
+  g.save(); g.translate(cx, cy); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = s * .11; g.lineCap = 'round';
+  rr(g, -s * .6, -s * .36, s * 1.2, s * .72, s * .3); g.stroke();
+  g.beginPath(); g.moveTo(s * .18, -s * .36); g.lineTo(-s * .04, -s * .56); g.lineTo(-s * .04, -s * .16); g.closePath(); g.fill();
+  g.restore();
+}
+function icoShare(g, cx, cy, r) {
+  g.save(); g.strokeStyle = '#fff'; g.lineWidth = r * .12; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(cx, cy + r * .28); g.lineTo(cx, cy - r * .42); g.moveTo(cx - r * .24, cy - r * .2); g.lineTo(cx, cy - r * .44); g.lineTo(cx + r * .24, cy - r * .2);
+  g.moveTo(cx - r * .38, cy); g.lineTo(cx - r * .38, cy + r * .42); g.lineTo(cx + r * .38, cy + r * .42); g.lineTo(cx + r * .38, cy); g.stroke(); g.restore();
+}
+function icoExpand(g, cx, cy, r) {
+  g.save(); g.strokeStyle = '#fff'; g.lineWidth = r * .12; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(cx - r * .36, cy + r * .36); g.lineTo(cx + r * .36, cy - r * .36);
+  g.moveTo(cx + r * .02, cy - r * .38); g.lineTo(cx + r * .38, cy - r * .38); g.lineTo(cx + r * .38, cy - r * .02);
+  g.moveTo(cx - r * .02, cy + r * .38); g.lineTo(cx - r * .38, cy + r * .38); g.lineTo(cx - r * .38, cy + r * .02); g.stroke(); g.restore();
+}
+
+/* ============================== WebGL compositor ============================== */
+const canvas = document.getElementById('stage');
+let W = 540, H = 960, U = 0.5, F = 1000, SCN = 1.3;
+let gl, PL, PA, PP, vbo, HAS_F = false, fW = 0, fH = 0, texS, fbS, texA, fbA;
+const VS = `#version 300 es
+layout(location=0) in vec4 aPos; layout(location=1) in vec2 aUV; out vec2 vUV;
+void main(){ vUV=aUV; gl_Position=aPos; }`;
+const FS_LAYER = `#version 300 es
+precision highp float; in vec2 vUV; uniform sampler2D uTex; uniform float uAlpha, uGlitch, uSeed; out vec4 o;
+float h(float n){ return fract(sin(n)*43758.5453); }
+void main(){
+  vec2 uv=vUV;
+  if(uGlitch>0.0){
+    float band=floor(uv.y*22.0+uSeed*3.0);
+    if(h(band+uSeed*17.0)>0.55) uv.x+=(h(band*3.7+uSeed)-0.5)*0.22*uGlitch;
+  }
+  vec4 c=texture(uTex,uv);
+  if(uGlitch>0.0){
+    float d=0.025*uGlitch;
+    vec4 cr=texture(uTex,uv+vec2(d,0.0)); vec4 cb=texture(uTex,uv-vec2(d,0.0));
+    c=vec4(cr.r,c.g,cb.b,max(c.a,max(cr.a,cb.a)));
+  }
+  o=c*uAlpha;
+}`;
+const FS_ACC = `#version 300 es
+precision highp float; uniform sampler2D uTex; uniform vec2 uRes; uniform float uScale; out vec4 o;
+void main(){ o=texture(uTex,gl_FragCoord.xy/uRes)*uScale; }`;
+const FS_POST = `#version 300 es
+precision highp float; uniform sampler2D uTex; uniform vec2 uRes; uniform float uTime, uGrain; out vec4 o;
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes; vec3 c=texture(uTex,uv).rgb;
+  vec2 q=uv-0.5; q.x*=uRes.x/uRes.y; c*=1.0-dot(q,q)*0.55;
+  float n=fract(sin(dot(floor(gl_FragCoord.xy)+uTime*37.31,vec2(12.9898,78.233)))*43758.5453);
+  c+=(n-0.5)*uGrain;
+  o=vec4(c,1.0);
+}`;
+function prog(fs) {
+  const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; ['uTex', 'uAlpha', 'uGlitch', 'uSeed', 'uRes', 'uScale', 'uTime', 'uGrain'].forEach(n => u[n] = gl.getUniformLocation(p, n));
+  return { p, u };
+}
+function initGL() {
+  gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: RENDER, premultipliedAlpha: false });
+  if (!gl) throw new Error('webgl2');
+  HAS_F = !!gl.getExtension('EXT_color_buffer_float');
+  PL = prog(FS_LAYER); PA = prog(FS_ACC); PP = prog(FS_POST);
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, 24 * 4, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+}
+function mkTarget(float) {
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (float) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return [tex, fb];
+}
+function ensureFB() {
+  if (fW === W && fH === H) return;
+  [texS, fbS, texA, fbA].forEach(o => { if (!o) return; if (o instanceof WebGLTexture) gl.deleteTexture(o); else gl.deleteFramebuffer(o); });
+  [texS, fbS] = mkTarget(false); [texA, fbA] = mkTarget(HAS_F); fW = W; fH = H;
+}
+function setSize(w, h) { canvas.width = W = w; canvas.height = H = h; U = Math.min(w, h) / 1080; F = 2000 * U; SCN = h > w ? 1.3 : 1; }
+
+/* layers: 2D canvases uploaded as textures */
+const pool = new Map();
+function layer(name, w, h) {
+  w = Math.max(2, Math.ceil(w)); h = Math.max(2, Math.ceil(h));
+  let L = pool.get(name);
+  if (!L) {
+    const c = document.createElement('canvas'); const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    L = { c, ctx: c.getContext('2d'), tex, w: 0, h: 0, dirty: true }; pool.set(name, L);
+  }
+  if (L.w !== w || L.h !== h) { L.c.width = L.w = w; L.c.height = L.h = h; }
+  const g = L.ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = g.shadowOffsetY = 0; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.direction = 'ltr';
+  g.clearRect(0, 0, w, h); L.dirty = true;
+  return L;
+}
+let WHITE = null;
+function whiteLayer() {
+  if (!WHITE) { WHITE = layer('white', 4, 4); WHITE.ctx.fillStyle = '#fff'; WHITE.ctx.fillRect(0, 0, 4, 4); }
+  return WHITE;
+}
+const vtx = new Float32Array(24);
+const FULL = [-1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, -1, -1, 0, 1, 0, 1, 1, -1, 0, 1, 1, 1];
+function fullQuad() { vtx.set(FULL); gl.bufferSubData(gl.ARRAY_BUFFER, 0, vtx); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+function drawOp(op) {
+  const L = op.L; const a = op.a == null ? 1 : op.a;
+  if (!L || a <= 0.002) return;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, L.tex);
+  if (L.dirty) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, L.c); gl.generateMipmap(gl.TEXTURE_2D); L.dirty = false; }
+  if (op.screen) vtx.set(FULL);
+  else {
+    const k = op.fixed ? 1 : SCN, hw = L.w / 2, hh = L.h / 2, s = (op.s == null ? 1 : op.s) * k, sx = (op.sx || 1) * s, sy = (op.sy || 1) * s;
+    const ax = op.ax || 0, ay = op.ay || 0, x = (op.x || 0) * k, y = (op.y || 0) * k, z = op.z || 0;
+    const cz = Math.cos(op.rz || 0), szn = Math.sin(op.rz || 0), cx = Math.cos(op.rx || 0), sxn = Math.sin(op.rx || 0), cy = Math.cos(op.ry || 0), syn = Math.sin(op.ry || 0);
+    const C = [[-hw, -hh, 0, 0], [hw, -hh, 1, 0], [-hw, hh, 0, 1], [hw, hh, 1, 1]];
+    for (let i = 0; i < 4; i++) {
+      let px = (C[i][0] - ax) * sx, py = (C[i][1] - ay) * sy, pz = 0, t;
+      t = px * cz - py * szn; py = px * szn + py * cz; px = t;
+      t = py * cx + pz * sxn; pz = -py * sxn + pz * cx; py = t;
+      t = px * cy + pz * syn; pz = -px * syn + pz * cy; px = t;
+      const X = px + x, Y = py + y, Z = Math.max(-F * 0.8, pz + z);
+      const o = i * 6;
+      vtx[o] = X * 2 / W; vtx[o + 1] = -Y * 2 / H; vtx[o + 2] = 0; vtx[o + 3] = (F + Z) / F; vtx[o + 4] = C[i][2]; vtx[o + 5] = C[i][3];
+    }
+  }
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, vtx);
+  gl.uniform1f(PL.u.uAlpha, a); gl.uniform1f(PL.u.uGlitch, op.gl || 0); gl.uniform1f(PL.u.uSeed, op.seed || 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+function renderFrame(t, k, fps) {
+  ensureFB(); fps = fps || 30; k = Math.max(1, k | 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  if (k > 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbA); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+  const shutter = 0.5 / fps;
+  for (let i = 0; i < k; i++) {
+    const ts = k > 1 ? t + ((i + .5) / k - .5) * shutter : t;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbS); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(PL.p); gl.uniform1i(PL.u.uTex, 0);
+    const ops = compose(clamp(ts, 0, TL.END - 1e-3));
+    for (const op of ops) drawOp(op);
+    if (k > 1) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbA); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(PA.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texS);
+      gl.uniform1i(PA.u.uTex, 0); gl.uniform2f(PA.u.uRes, W, H); gl.uniform1f(PA.u.uScale, 1 / k); fullQuad();
+    }
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.viewport(0, 0, W, H);
+  gl.useProgram(PP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, k > 1 ? texA : texS);
+  gl.uniform1i(PP.u.uTex, 0); gl.uniform2f(PP.u.uRes, W, H); gl.uniform1f(PP.u.uTime, Math.floor(t * fps) % 997); gl.uniform1f(PP.u.uGrain, 0.045); fullQuad();
+}
+
+/* ============================== scenes ============================== */
+const BLOBS = [[.18, .2, .34, 0], [.84, .32, .3, 1], [.28, .82, .36, 2], [.86, .86, .3, 3], [.55, .52, .4, 4]];
+function background(t, bokeh, stripes, intro) {
+  const bw = Math.max(36, Math.round(W / 10)), bh = Math.max(36, Math.round(H / 10));
+  const L = layer('bg', bw, bh), g = L.ctx;
+  g.fillStyle = mix('#090405', '#0e0612', intro); g.fillRect(0, 0, bw, bh);
+  if (bokeh > 0) {
+    g.globalCompositeOperation = 'lighter';
+    for (const [x, y, r, i] of BLOBS) {
+      const cx = (x + .07 * Math.sin(t * .33 + i * 1.9)) * bw, cy = (y + .05 * Math.cos(t * .27 + i * 2.3)) * bh, rad = r * Math.max(bw, bh);
+      const col = i % 2 ? PAL.deep : mix(PAL.a, '#5a1030', .35);
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      gr.addColorStop(0, rgba(col, .2 * bokeh)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, bw, bh);
+    }
+  }
+  if (stripes > 0) {
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = rgba('#0a0909', stripes * .85); g.fillRect(0, 0, bw, bh);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++) {
+      const p = ((i / 9 + t * .045) % 1), y = bh * (.18 + p * .95), sk = bw * .35;
+      const a = stripes * (.12 + .2 * Math.sin(p * Math.PI)) * (i % 3 === 0 ? 1.4 : 1);
+      g.fillStyle = `rgba(232,222,224,${a})`;
+      g.beginPath(); g.moveTo(-bw * .1, y + sk * .25); g.lineTo(bw * 1.1, y - sk * .25); g.lineTo(bw * 1.1, y - sk * .25 + bh * .012 + 1); g.lineTo(-bw * .1, y + sk * .25 + bh * .012 + 1); g.closePath(); g.fill();
+    }
+    const sp = g.createRadialGradient(bw * .62, bh * .08, 0, bw * .62, bh * .08, bh * .7);
+    sp.addColorStop(0, `rgba(255,240,242,${.16 * stripes})`); sp.addColorStop(1, 'rgba(255,240,242,0)');
+    g.fillStyle = sp; g.fillRect(0, 0, bw, bh);
+    const fl = g.createLinearGradient(0, bh, 0, bh * .55);
+    fl.addColorStop(0, rgba(PAL.a, .1 * stripes)); fl.addColorStop(1, rgba(PAL.a, 0));
+    g.fillStyle = fl; g.fillRect(0, 0, bw, bh);
+  }
+  g.globalCompositeOperation = 'source-over';
+  return { L, screen: true };
+}
+
+/* --- intro: glowing floor tiles --- */
+const TILE_EVENTS = [[2, 2, .02, 9], [1, 3, .4, .9], [3, 1, .74, 9], [3, 3, .98, 1.3], [1, 1, 1.1, 9]];
+function tileLit(i, j, st) {
+  let v = 0;
+  for (const [a, b, on, off] of TILE_EVENTS) if (a === i && b === j) v = Math.max(v, E.out2(inv(on, on + .1, st)) * (1 - inv(off, off + .35, st)));
+  return v;
+}
+function introTiles(st, ops) {
+  const N = 5, T = 300 * U, G = 16 * U, M = 60 * U, S = N * T + (N - 1) * G + 2 * M;
+  const L = layer('tiles', S, S), g = L.ctx;
+  g.fillStyle = '#050205'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = M + i * (T + G), y = M + j * (T + G);
+    const bg = g.createLinearGradient(x, y, x + T, y + T); bg.addColorStop(0, '#1e0f18'); bg.addColorStop(1, '#10080d');
+    g.fillStyle = bg; g.fillRect(x, y, T, T);
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const v = tileLit(i, j, st); if (v <= 0) continue;
+    const hot = (i === 2 && j === 2) ? E.in2(inv(1.18, 1.47, st)) : 0;
+    const x = M + i * (T + G), y = M + j * (T + G);
+    g.save(); g.globalAlpha = v; g.shadowColor = rgba(PAL.a, .95); g.shadowBlur = 80 * U;
+    const gr = g.createRadialGradient(x + T / 2, y + T / 2, T * .05, x + T / 2, y + T / 2, T * .78);
+    gr.addColorStop(0, mix(PAL.pale, '#ffffff', hot)); gr.addColorStop(.55, mix(PAL.hot, '#ffffff', hot * .9)); gr.addColorStop(1, mix(PAL.a, '#ffffff', hot * .7));
+    g.fillStyle = gr; g.fillRect(x, y, T, T); g.restore();
+  }
+  g.globalCompositeOperation = 'destination-in';
+  const m = g.createRadialGradient(S / 2, S / 2, S * .28, S / 2, S / 2, S * .5);
+  m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  ops.push({
+    L, x: kf(st, [[0, 120 * U], [1.15, 30 * U], [1.5, 0, 'in3']]), y: kf(st, [[0, -30 * U], [1.15, 10 * U], [1.5, 0, 'in3']]),
+    rx: kf(st, [[0, 54], [1.15, 42], [1.5, 0, 'in3']]) * R, rz: kf(st, [[0, -16], [1.15, -8], [1.5, 0, 'in3']]) * R,
+    s: kf(st, [[0, .82], [1.15, 1.02], [1.5, 7.5, 'in3']]) * (H > W ? 1 : 1.25), a: 1 - inv(1.5, 1.56, st),
+  });
+  const wa = kf(st, [[1.36, 0], [1.5, 1, 'in2'], [1.54, 1], [1.76, 0, 'out2']]);
+  if (wa > 0) ops.push({ L: whiteLayer(), screen: true, a: wa });
+}
+
+/* --- logo circle that becomes the play button --- */
+function logo(st, ops) {
+  const S = 440 * U, L = layer('logo', S, S), g = L.ctx, c = S / 2, Rr = 200 * U;
+  const pale = inv(2.28, 2.58, st);
+  g.fillStyle = mix(PAL.a, '#f7e4e8', pale); g.beginPath(); g.arc(c, c, Rr, 0, TAU); g.fill();
+  const ba = 1 - inv(2.3, 2.45, st);
+  if (ba > 0) {
+    g.fillStyle = rgba(PAL.dark, ba);
+    const hs = [.34, .62, .9, .56, .38], bw = 30 * U, gap = 20 * U, x0 = c - (5 * bw + 4 * gap) / 2;
+    hs.forEach((h, i) => {
+      const p = E.outBack(inv(1.72 + i * .045, 1.98 + i * .045, st));
+      const dance = 1 - .22 * (.5 + .5 * Math.sin(st * 16 + i * 1.9)) * inv(1.98, 2.1, st);
+      const hh = Math.max(bw * p, h * Rr * 1.15 * p * dance);
+      if (p > 0) { rr(g, x0 + i * (bw + gap), c - hh / 2, bw, hh, bw / 2); g.fill(); }
+    });
+  }
+  const pa = inv(2.4, 2.6, st);
+  if (pa > 0) { g.fillStyle = rgba('#1a0a0e', pa); icoPlay(g, c + 14 * U, c, Rr * .82); }
+  const r = kf(st, [[1.44, 9], [1.53, 12], [1.78, 168, 'outBack'], [2.3, 168], [2.62, 52, 'io3']]) * U;
+  ops.push({ L, x: 0, y: kf(st, [[2.3, 0], [2.62, 200 * U, 'io3']]), s: r / Rr, a: 1 - inv(2.66, 2.8, st) });
+}
+
+/* --- mini player card --- */
+function drawMini(sg) {
+  const P = 64 * U, CW = 600 * U, CH = 640 * U;
+  const L = layer('mini', CW + 2 * P, CH + 2 * P), g = L.ctx;
+  g.translate(P, P);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 54 * U; g.shadowOffsetY = 20 * U;
+  const bg = g.createLinearGradient(0, 0, CW * .45, CH); bg.addColorStop(0, '#2d2528'); bg.addColorStop(1, '#141012');
+  g.fillStyle = bg; rr(g, 0, 0, CW, CH, 72 * U); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 2 * U; rr(g, U, U, CW - 2 * U, CH - 2 * U, 71 * U); g.stroke();
+  if (sg.thumb > 0) { g.globalAlpha = sg.thumb; drawArt(g, 52 * U, (52 - 46 * (1 - sg.thumb)) * U, 150 * U, 28 * U); }
+  if (sg.cast > 0) { g.globalAlpha = sg.cast; icoCast(g, CW - 96 * U, 110 * U, 34 * U * lerp(.6, 1, sg.cast), 'rgba(235,225,228,.85)'); }
+  g.textBaseline = 'alphabetic';
+  if (sg.title > 0) {
+    let fs = 50 * U; g.font = FIG(800, fs); while (g.measureText(CFG.title).width > CW - 104 * U && fs > 20 * U) { fs -= 2 * U; g.font = FIG(800, fs); }
+    g.globalAlpha = sg.title; g.fillStyle = '#ffffff'; g.direction = isRTL(CFG.title) ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(CFG.title, 52 * U, (306 + 24 * (1 - sg.title)) * U);
+  }
+  if (sg.artist > 0) {
+    let fs = 34 * U; g.font = FIG(600, fs); while (g.measureText(CFG.artist).width > CW - 104 * U && fs > 16 * U) { fs -= 2 * U; g.font = FIG(600, fs); }
+    g.globalAlpha = sg.artist; g.fillStyle = '#b9aaaf'; g.direction = isRTL(CFG.artist) ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(CFG.artist, 52 * U, (356 + 24 * (1 - sg.artist)) * U); g.direction = 'ltr';
+  }
+  const cy = 520 * U;
+  if (sg.ctrl > 0) {
+    g.globalAlpha = sg.ctrl; g.fillStyle = '#f2eef0';
+    icoSkip(g, (300 - 150 * sg.ctrl) * U, cy, 34 * U, -1); icoSkip(g, (300 + 150 * sg.ctrl) * U, cy, 34 * U, 1);
+  }
+  if (sg.btn > 0) {
+    g.globalAlpha = sg.btn; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(300 * U, cy, 54 * U, 0, TAU); g.fill();
+    g.fillStyle = '#17090d';
+    if (sg.pp < 1) { g.globalAlpha = sg.btn * (1 - sg.pp); icoPlay(g, 306 * U, cy, 40 * U); }
+    if (sg.pp > 0) { g.globalAlpha = sg.btn * sg.pp; icoPause(g, 300 * U, cy, 40 * U); }
+  }
+  g.globalAlpha = 1;
+  return L;
+}
+const THUMB = [-173, -193];
+function miniA(st, ops) {
+  const sg = { thumb: E.out3(inv(2.68, 2.95, st)), cast: E.out3(inv(2.8, 3.02, st)), title: E.out3(inv(2.9, 3.12, st)), artist: E.out3(inv(2.98, 3.2, st)), ctrl: E.out3(inv(3.02, 3.28, st)), pp: inv(3.32, 3.42, st), btn: 1 };
+  const L = drawMini(sg);
+  const p = E.io3(inv(3.9, 4.2, st));
+  const s = lerp(kf(st, [[2.55, .82], [2.95, 1, 'out3'], [3.9, 1.04]]), 3.45, p);
+  const k = 1 - p;
+  ops.push({
+    L, s, a: inv(2.55, 2.68, st) * (1 - inv(4.2, 4.3, st)),
+    x: lerp(0, -THUMB[0] * U * s, p), y: lerp(Math.sin(st * 2.2) * 8 * U, -THUMB[1] * U * s, p),
+    ry: kf(st, [[2.55, 75], [2.95, -16, 'out3'], [3.9, 12, 'io3']]) * R * k, rx: kf(st, [[2.55, 10], [3.9, 5]]) * R * k, rz: kf(st, [[2.55, -5], [3.9, 3]]) * R * k,
+  });
+}
+
+/* --- album art --- */
+function artLayer(sheen) {
+  const S = 560 * U, P = 72 * U; const L = layer('art', S + 2 * P, S + 2 * P), g = L.ctx;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.62)'; g.shadowBlur = 60 * U; g.shadowOffsetY = 26 * U; g.fillStyle = '#000'; rr(g, P, P, S, S, 34 * U); g.fill(); g.restore();
+  drawArt(g, P, P, S, 34 * U);
+  if (sheen > 0 && sheen < 1) {
+    g.save(); rr(g, P, P, S, S, 34 * U); g.clip(); g.globalCompositeOperation = 'lighter';
+    const x = P + lerp(-S * .7, S * 1.7, E.io3(sheen));
+    const gr = g.createLinearGradient(x - S * .25, P, x + S * .25, P + S * .3);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,235,238,.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(P, P, S, S); g.restore();
+  }
+  return L;
+}
+
+/* --- wide "now playing" card --- */
+function drawWide(t) {
+  const P = 54 * U, CW = 1000 * U, CH = 640 * U;
+  const L = layer('wide', CW + 2 * P, CH + 2 * P), g = L.ctx;
+  g.translate(P, P);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50 * U; g.shadowOffsetY = 20 * U; g.fillStyle = '#0c0507'; rr(g, 0, 0, CW, CH, 44 * U); g.fill(); g.restore();
+  g.save(); rr(g, 0, 0, CW, CH, 44 * U); g.clip();
+  const sky = g.createLinearGradient(0, 0, 0, CH); sky.addColorStop(0, '#16070b'); sky.addColorStop(.55, mix(PAL.dark, PAL.deep, .35)); sky.addColorStop(1, '#0b0406');
+  g.fillStyle = sky; g.fillRect(0, 0, CW, CH);
+  const hz = g.createRadialGradient(CW * .62, CH * .46, 0, CW * .62, CH * .46, CW * .62);
+  hz.addColorStop(0, rgba(PAL.a, .42)); hz.addColorStop(1, rgba(PAL.a, 0)); g.fillStyle = hz; g.fillRect(0, 0, CW, CH);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 18; i++) {
+    const f1 = (i * .618) % 1, f2 = (i * .377) % 1, f3 = (i * .531) % 1;
+    const y = CH * (.24 + .36 * f1), len = CW * (.2 + .45 * f2), sp = CW * (.35 + .9 * f3), th = (2 + 3 * (i % 3)) * U;
+    let x = ((i * .29 * CW - t * sp) % (CW * 1.8)); if (x < -CW * .7) x += CW * 1.8; x -= CW * .1;
+    const col = i % 4 === 0 ? '#ffc7a8' : (i % 2 ? PAL.hot : PAL.a);
+    const gr = g.createLinearGradient(x, 0, x + len, 0);
+    gr.addColorStop(0, rgba(col, 0)); gr.addColorStop(.85, rgba(col, .7)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr; g.fillRect(x, y - th / 2, len, th);
+  }
+  for (let i = 0; i < 9; i++) {
+    const f1 = (i * .713) % 1, f2 = (i * .419) % 1;
+    const x = ((f1 * CW * 1.4 - t * CW * (.08 + .1 * f2)) % (CW * 1.4) + CW * 1.4) % (CW * 1.4) - CW * .2, y = CH * (.12 + .45 * f2), r = (24 + 46 * f1) * U;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); const col = i % 3 ? PAL.soft : '#ffd2b8';
+    gr.addColorStop(0, rgba(col, .26)); gr.addColorStop(.7, rgba(col, .12)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  const bf = g.createLinearGradient(0, CH * .4, 0, CH); bf.addColorStop(0, 'rgba(8,3,5,0)'); bf.addColorStop(1, 'rgba(8,3,5,.94)');
+  g.fillStyle = bf; g.fillRect(0, 0, CW, CH);
+  g.restore();
+  drawArt(g, 40 * U, 352 * U, 74 * U, 12 * U);
+  g.fillStyle = '#fff'; g.font = FIG(800, 36 * U); g.direction = isRTL(CFG.title) ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(CFG.title, 134 * U, 384 * U);
+  g.fillStyle = 'rgba(255,255,255,.66)'; g.font = FIG(600, 26 * U); g.direction = isRTL(CFG.artist) ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(CFG.artist, 134 * U, 420 * U); g.direction = 'ltr';
+  icoLiked(g, CW - 62 * U, 388 * U, 22 * U);
+  const el = (CFG.fileAt || 0) + CFG.songStart + t, len = Math.max(el + 1, CFG.songLen), p = clamp(el / len);
+  const bx = 40 * U, bw = CW - 80 * U, by = 480 * U;
+  g.fillStyle = 'rgba(255,255,255,.24)'; rr(g, bx, by - 3 * U, bw, 6 * U, 3 * U); g.fill();
+  g.fillStyle = '#fff'; rr(g, bx, by - 3 * U, bw * p, 6 * U, 3 * U); g.fill();
+  g.beginPath(); g.arc(bx + bw * p, by, 11 * U, 0, TAU); g.fill();
+  g.font = MONO(22 * U); g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText(fmt(el), bx, 520 * U);
+  g.textAlign = 'right'; g.fillText('-' + fmt(len - el), bx + bw, 520 * U); g.textAlign = 'left';
+  const cy = 584 * U, cx = CW / 2;
+  icoShuffle(g, 74 * U, cy, 30 * U, 'rgba(255,255,255,.75)'); icoRepeat(g, CW - 74 * U, cy, 30 * U, 'rgba(255,255,255,.75)');
+  g.fillStyle = '#fff'; icoSkip(g, cx - 160 * U, cy, 30 * U, -1); icoSkip(g, cx + 160 * U, cy, 30 * U, 1);
+  g.beginPath(); g.arc(cx, cy, 40 * U, 0, TAU); g.fill(); g.fillStyle = '#17090d'; icoPause(g, cx, cy, 30 * U);
+  return L;
+}
+function wide(st, t, ops) {
+  if (st < 4.5) {
+    const a = inv(4.14, 4.2, st) * (1 - inv(4.3, 4.42, st));
+    if (a > 0) ops.push({ L: artLayer(0), s: kf(st, [[4.15, 510 / 560], [4.45, 1.12]]), rz: kf(st, [[4.15, 0], [4.45, -4]]) * R, a });
+  }
+  const L = drawWide(t), m = E.out3(inv(4.25, 4.5, st)), e = TL.L0 / TL.s;
+  ops.push({
+    L, sx: lerp(.56, 1, m), sy: lerp(.86, 1, m), a: inv(4.25, 4.33, st),
+    s: kf(st, [[4.25, .92], [4.6, 1, 'out3'], [e, 1.22, 'io3']]) * (H > W ? .85 : 1.15),
+    ry: kf(st, [[4.25, 0], [4.7, 26, 'out3'], [e, 16, 'io3']]) * R, rz: kf(st, [[4.25, -2], [4.7, -9, 'out3'], [e, -5, 'io3']]) * R,
+    rx: kf(st, [[4.25, 0], [4.7, 8, 'out3']]) * R, x: kf(st, [[4.4, 30 * U], [e, -20 * U]]), y: kf(st, [[4.4, 0], [e, -20 * U]]),
+  });
+}
+
+/* --- lyrics card, one word at a time --- */
+function lyric(t, ops) {
+  const lt = t - TL.L0, dur = TL.K0 - TL.L0;
+  const LW = 920 * U, LH = 540 * U, P = 44 * U;
+  const L = layer('lyr', LW + 2 * P, LH + 2 * P), g = L.ctx;
+  g.translate(P, P);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 44 * U; g.shadowOffsetY = 18 * U;
+  const bg = g.createLinearGradient(0, 0, LW, LH); bg.addColorStop(0, mix(PAL.a, '#ff6a86', .2)); bg.addColorStop(1, mix(PAL.a, '#000000', .38));
+  g.fillStyle = bg; rr(g, 0, 0, LW, LH, 46 * U); g.fill(); g.restore();
+  const hl = g.createRadialGradient(LW * .2, 0, 0, LW * .2, 0, LW * .7); hl.addColorStop(0, 'rgba(255,255,255,.14)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = hl; rr(g, 0, 0, LW, LH, 46 * U); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.88)'; g.font = FIG(700, 28 * U); g.fillText('Lyrics', 50 * U, 76 * U);
+  [LW - 116 * U, LW - 60 * U].forEach((x, i) => { g.fillStyle = 'rgba(0,0,0,.24)'; g.beginPath(); g.arc(x, 66 * U, 22 * U, 0, TAU); g.fill(); (i ? icoExpand : icoShare)(g, x, 66 * U, 22 * U); });
+  const L2 = layer('lyrw', LW + 2 * P, LH + 2 * P), w = L2.ctx;
+  let idx = -1; CUES.card.forEach((c, i) => { if (t >= c.t - .02) idx = i; });
+  let glitch = 0;
+  if (idx >= 0) {
+    const c = CUES.card[idx], p = E.out3(inv(c.t - .02, c.t + .12, t));
+    let fs = 168 * U; w.font = FIG(800, fs); while (w.measureText(c.w).width > LW - 120 * U && fs > 40 * U) { fs -= 4 * U; w.font = FIG(800, fs); }
+    const rtl = isRTL(c.w);
+    w.save(); w.translate(rtl ? P + LW - 54 * U : P + 54 * U, P + LH * .66); const sc = lerp(1.1, 1, p); w.scale(sc, sc);
+    w.direction = rtl ? 'rtl' : 'ltr'; w.textAlign = rtl ? 'right' : 'left';
+    w.globalAlpha = p; w.fillStyle = '#ffeef2'; w.shadowColor = 'rgba(50,0,10,.35)'; w.shadowBlur = 20 * U; w.fillText(c.w, 0, 0); w.restore();
+    if (idx === 0) glitch = 1 - inv(c.t, c.t + .3, t);
+  }
+  const ex = inv(dur - .12, dur, lt);
+  const base = {
+    x: (H > W ? 46 : 0) * U, y: Math.sin(t * 2) * 8 * U - 20 * U,
+    ry: kf(lt, [[0, -30], [.4, -18, 'out3'], [dur, -9, 'io3']]) * R, rx: kf(lt, [[0, 14], [dur, 8]]) * R, rz: kf(lt, [[0, -6], [dur, -2]]) * R,
+    s: kf(lt, [[0, .88], [.4, 1, 'out3'], [dur, 1.06, 'io3']]) * (1 + ex * .6) * (H > W ? .8 : 1.1), a: 1 - ex,
+  };
+  ops.push(Object.assign({ L }, base));
+  ops.push(Object.assign({ L: L2, gl: glitch, seed: Math.floor(t * 30) }, base));
+}
+
+/* --- big kinetic type --- */
+let KLAY = null;
+function kinLayout(g) {
+  const key = W + 'x' + H + '|' + CUES.kin.map(k => k.w + k.line).join(',');
+  if (KLAY && KLAY.key === key) return KLAY;
+  const lines = [];
+  CUES.kin.forEach((k, i) => { (lines[k.line] = lines[k.line] || []).push(i); });
+  const rows = lines.filter(Boolean);
+  const font = (k, fs) => k.acc ? PLF(fs * 1.3) : BAR(fs);
+  const widthAt = (row, fs) => row.reduce((s, i, n) => { g.font = font(CUES.kin[i], fs); return s + g.measureText(CUES.kin[i].w).width + (n ? fs * .24 : 0); }, 0);
+  const margin = 70 * U, avail = W - 2 * margin;
+  const maxW = Math.max(...rows.map(r => widthAt(r, 100)));
+  const fs = Math.min(250 * U, H * .16, avail / maxW * 100);
+  const lh = rows.map(r => r.some(i => CUES.kin[i].acc) ? fs * 1.12 : fs * .96);
+  const blockH = lh.reduce((a, b) => a + b, 0);
+  let y = (H - blockH) / 2 - (H > W ? H * .04 : 0);
+  const pos = [], rtl = CUES.kin.some(k => isRTL(k.w));
+  rows.forEach((r, ri) => {
+    y += lh[ri]; let x = rtl ? W - margin : margin;
+    r.forEach((i, n) => {
+      const k = CUES.kin[i]; g.font = font(k, fs); const wd = g.measureText(k.w).width;
+      if (rtl) { if (n) x -= fs * .24; x -= wd; pos[i] = { x, y: y - lh[ri] * .12, w: wd, font: font(k, fs) }; }
+      else { if (n) x += fs * .24; pos[i] = { x, y: y - lh[ri] * .12, w: wd, font: font(k, fs) }; x += wd; }
+    });
+  });
+  KLAY = { key, pos, fs };
+  return KLAY;
+}
+function kinetic(t, ops) {
+  const kt = t - TL.K0, dur = TL.B0 - TL.K0;
+  const L = layer('kin', W, H), g = L.ctx;
+  const lay = kinLayout(g), fs = lay.fs;
+  CUES.kin.forEach((k, i) => {
+    const p = inv(k.t - .03, k.t + .16, t); if (p <= 0) return;
+    const ps = lay.pos[i], e = E.out3(p);
+    g.save(); g.translate(ps.x + ps.w / 2, ps.y - fs * .36);
+    if (k.acc) { const sc = lerp(1.9, 1, E.outBack(p)); g.scale(sc, sc); g.rotate(lerp(-12, 0, e) * R); }
+    else { const sc = lerp(1.4, 1, e); g.scale(sc, sc); }
+    g.globalAlpha = clamp(p * 1.6); g.font = ps.font; g.textAlign = 'center'; g.direction = isRTL(k.w) ? 'rtl' : 'ltr';
+    if (k.acc) {
+      const pulse = .75 + .25 * Math.sin((t - k.t) * 6);
+      g.shadowColor = rgba(PAL.a, .95); g.shadowBlur = 40 * U * pulse; g.fillStyle = PAL.soft;
+    } else { g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 22 * U; g.fillStyle = '#f5f1f2'; }
+    g.fillText(k.w, 0, fs * .36); g.restore();
+  });
+  const ex = inv(dur - .1, dur, kt);
+  ops.push({ L, fixed: true, s: kf(kt, [[0, 1.06], [dur, 1, 'out3']]) * (1 + ex * .3), ry: kf(kt, [[0, -5], [dur, 3]]) * R, rz: kf(kt, [[0, 1.5], [dur, 0]]) * R, a: 1 - ex });
+}
+
+/* --- chat bubble --- */
+function bubble(t, ops) {
+  const bt = t - TL.B0, dur = TL.A0 - TL.B0;
+  const Lw = 1040 * U, Lh = 640 * U, L = layer('bub', Lw, Lh), g = L.ctx;
+  const ws = CUES.bub, padX = 58 * U;
+  let fs = 96 * U; g.font = FIG(800, fs);
+  const full = ws.map(w => w.w).join(' ');
+  while (g.measureText(full).width + 2 * padX > Lw - 300 * U && fs > 30 * U) { fs -= 4 * U; g.font = FIG(800, fs); }
+  const tgt = [190 * U].concat(ws.map((_, i) => g.measureText(ws.slice(0, i + 1).map(w => w.w).join(' ')).width + 2 * padX));
+  const appear = E.outBack(inv(TL.B0, TL.B0 + .3, t));
+  let bw = tgt[0] * appear, bh = 112 * U * appear;
+  for (let i = 1; i < tgt.length; i++) { const p = E.outBack(inv(ws[i - 1].t - .02, ws[i - 1].t + .26, t)); bw += (tgt[i] - tgt[i - 1]) * p; if (i === 1) bh += (150 * U - 112 * U) * p; }
+  const mp = E.io3(inv(TL.A0 - .24, TL.A0 + .02, t));
+  const rtl = ws.some(w => isRTL(w.w));
+  const left = Lw / 2 - tgt[tgt.length - 1] / 2;
+  bw = lerp(bw, 520 * U, mp); bh = lerp(bh, 520 * U, mp);
+  let x = lerp(rtl ? Lw / 2 + tgt[tgt.length - 1] / 2 - bw : left, Lw / 2 - 260 * U, mp);
+  const y = Lh / 2 - bh / 2, rad = lerp(bh / 2, 40 * U, mp);
+  if (bw > 2 && bh > 2) {
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40 * U; g.shadowOffsetY = 16 * U;
+    const gr = g.createLinearGradient(0, y, 0, y + bh); gr.addColorStop(0, mix(PAL.a, '#ff8aa2', .4)); gr.addColorStop(1, PAL.a);
+    g.fillStyle = gr; rr(g, x, y, bw, bh, rad); g.fill();
+    if (mp < 1) {
+      g.globalAlpha = 1 - mp; g.save(); if (rtl) { g.translate(2 * x + bw, 0); g.scale(-1, 1); } g.beginPath();
+      g.moveTo(x + 18 * U, y + bh - 30 * U); g.quadraticCurveTo(x + 6 * U, y + bh + 4 * U, x - 16 * U, y + bh + 14 * U);
+      g.quadraticCurveTo(x + 30 * U, y + bh + 12 * U, x + 52 * U, y + bh - 8 * U); g.closePath(); g.fill(); g.restore();
+    }
+    g.restore();
+    const dotsA = (1 - inv(ws[0].t - .06, ws[0].t + .04, t)) * appear;
+    if (dotsA > 0) for (let k = 0; k < 3; k++) {
+      const a = .45 + .55 * Math.max(0, Math.sin(t * 8 - k * .9));
+      g.fillStyle = `rgba(255,255,255,${a * dotsA})`; g.beginPath(); g.arc(x + bw / 2 + (k - 1) * 34 * U, y + bh / 2 - Math.max(0, Math.sin(t * 8 - k * .9)) * 6 * U, 12 * U, 0, TAU); g.fill();
+    }
+    g.font = FIG(800, fs); g.fillStyle = '#ffffff'; g.shadowColor = 'rgba(60,0,12,.25)'; g.shadowBlur = 8 * U;
+    let tx = rtl ? x + bw - padX : x + padX;
+    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left';
+    ws.forEach((w, i) => {
+      const p = inv(w.t + .06, w.t + .2, t); const wd = g.measureText(w.w + ' ').width;
+      if (p > 0) { g.globalAlpha = p * (1 - mp); g.fillText(w.w, tx, y + bh / 2 + fs * .35 + (1 - p) * 10 * U); }
+      tx += rtl ? -wd : wd;
+    });
+    g.direction = 'ltr'; g.textAlign = 'left';
+    g.globalAlpha = 1; g.shadowBlur = 0;
+  }
+  ops.push({
+    L, y: -30 * U, s: kf(bt, [[0, 1], [dur, 1.06]]) * (H > W ? .885 : 1.1),
+    ry: (kf(bt, [[0, 20], [dur, -12, 'io3']]) + Math.sin(t * 3) * 3) * R, rx: -8 * R, rz: kf(bt, [[0, -5], [dur, 3]]) * R,
+    a: 1 - inv(TL.A0 - .02, TL.A0 + .12, t),
+  });
+}
+
+function art(t, ops) {
+  const at = t - TL.A0, dur = TL.O0 - TL.A0;
+  const L = artLayer(inv(.35, 1.15, at));
+  const p = E.io3(inv(dur - .45, dur, at)), k = 1 - p;
+  const s = lerp(kf(at, [[0, .93], [.35, 1, 'out3'], [dur - .45, 1.05, 'io3']]) * (H > W ? 1 : 1.12), 150 / 560, p);
+  ops.push({
+    L, s, a: inv(-.1, .06, at) * (1 - inv(dur + .02, dur + .1, at)),
+    x: lerp(0, THUMB[0] * U, p), y: lerp(Math.sin(t * 2.1) * 10 * U - 20 * U, THUMB[1] * U, p),
+    ry: kf(at, [[0, -28], [.4, -14, 'out3'], [dur - .45, 22, 'io3']]) * R * k, rx: kf(at, [[0, 12], [dur - .45, -6]]) * R * k, rz: kf(at, [[0, -4], [dur - .45, 3]]) * R * k,
+  });
+}
+
+function outro(t, ops) {
+  const ot = t - TL.O0, dur = TL.END - TL.O0;
+  const sg = { thumb: inv(0, .06, ot), cast: E.out3(inv(.05, .25, ot)), title: E.out3(inv(.08, .3, ot)), artist: E.out3(inv(.14, .36, ot)), ctrl: E.out3(inv(.18, .42, ot)), pp: 1, btn: E.out3(inv(.1, .3, ot)) };
+  const L = drawMini(sg);
+  const p = E.io3(inv(dur - .9, dur - .05, ot)), s = lerp(1, H > W ? 1.5 : 1.9, p);
+  ops.push({
+    L, s, a: inv(-.04, .04, ot), gl: (1 - inv(0, .3, ot)) * (ot >= -.05 ? 1 : 0), seed: Math.floor(t * 30),
+    x: 0, y: lerp(Math.sin(t * 2) * 8 * U, -120 * U * s, p),
+    ry: lerp(kf(ot, [[0, 0], [.35, -10, 'out3'], [dur - .9, 7, 'io3']]), -3, p) * R, rx: lerp(kf(ot, [[0, 0], [.35, 6, 'out3']]), 3, p) * R,
+    rz: lerp(kf(ot, [[0, 0], [.35, -2, 'out3'], [dur - .9, 2]]), 0, p) * R,
+  });
+}
+
+function compose(t) {
+  const st = t / TL.s, ops = [];
+  const kin = t >= TL.K0 - .05 && t < TL.B0 + .05 ? 1 - Math.max(inv(TL.B0 - .1, TL.B0 + .05, t), 1 - inv(TL.K0 - .05, TL.K0, t)) : 0;
+  ops.push(background(t, st < 1.6 ? .35 : 1 - kin * .8, kin, 1 - inv(1.5, 1.8, st)));
+  if (st < 1.78) introTiles(st, ops);
+  if (st >= 1.43 && st < 2.82) logo(st, ops);
+  if (st >= 2.52 && st < 4.32) miniA(st, ops);
+  if (st >= 4.13 && t < TL.L0 + .05) wide(st, t, ops);
+  if (t >= TL.L0 - .02 && t < TL.K0) lyric(t, ops);
+  if (t >= TL.K0 - .03 && t < TL.B0) kinetic(t, ops);
+  if (t >= TL.B0 - .02 && t < TL.A0 + .14) bubble(t, ops);
+  if (t >= TL.A0 - .12 && t < TL.O0 + .12) art(t, ops);
+  if (t >= TL.O0 - .05) outro(t, ops);
+  const fl = Math.max(
+    kf(t, [[TL.L0 - .16, 0], [TL.L0, .95, 'in2'], [TL.L0 + .24, 0, 'out2']]),
+    kf(t, [[TL.K0 - .05, 0], [TL.K0, .3, 'in2'], [TL.K0 + .12, 0, 'out2']]),
+    kf(t, [[TL.O0 - .04, 0], [TL.O0, .5, 'in2'], [TL.O0 + .16, 0, 'out2']]));
+  if (fl > .002) ops.push({ L: whiteLayer(), screen: true, a: fl });
+  return ops;
+}
+
+/* ============================== auto: song name → preview, lyrics, timing ============================== */
+function normWord(w) {
+  return (w || '').normalize('NFKD').replace(/[̀-ًͯ-ٰٟـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function wsim(a, b) {
+  if (!a || !b) return 0; if (a === b) return 1;
+  const lo = Math.min(a.length, b.length), hi = Math.max(a.length, b.length);
+  if (lo >= 3) { const d = lev(a, b); if (d === 1) return .75; if (d === 2 && hi >= 6) return .5; }
+  if (lo >= 4 && (a.startsWith(b) || b.startsWith(a))) return .5;
+  return 0;
+}
+/* local alignment (Smith–Waterman) of heard words A against lyric words B */
+function swAlign(A, B) {
+  const n = A.length, m = B.length, M = m + 1, Hs = new Float32Array((n + 1) * M), Pt = new Uint8Array((n + 1) * M);
+  let best = 0, bi = 0, bj = 0;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const sm = wsim(A[i - 1], B[j - 1]);
+    const d = Hs[(i - 1) * M + j - 1] + (sm > 0 ? 2 * sm : -1), u = Hs[(i - 1) * M + j] - .6, l = Hs[i * M + j - 1] - .6;
+    let v = 0, p = 0; if (d > v) { v = d; p = 1; } if (u > v) { v = u; p = 2; } if (l > v) { v = l; p = 3; }
+    Hs[i * M + j] = v; Pt[i * M + j] = p; if (v > best) { best = v; bi = i; bj = j; }
+  }
+  const pairs = []; let i = bi, j = bj;
+  while (i > 0 && j > 0 && Pt[i * M + j]) {
+    const p = Pt[i * M + j];
+    if (p === 1) { if (wsim(A[i - 1], B[j - 1]) > 0) pairs.push([i - 1, j - 1]); i--; j--; } else if (p === 2) i--; else j--;
+  }
+  return { pairs: pairs.reverse(), score: best };
+}
+const cleanWord = w => (w || '').replace(/[*/\\]/g, '').replace(/^[("“”«'‘]+(?=\S)/, m => m.includes("'") || m.includes('‘') ? "'" : '').replace(/[)"“”»,.;:…،]+$/, '').trim();
+function parseLyrics(synced, plain) {
+  const out = [];
+  const add = (t, text) => {
+    text = (text || '').replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').trim();
+    const words = text.split(/\s+/).map(cleanWord).filter(w => normWord(w));
+    if (words.length) out.push({ t, words });
+  };
+  if (synced) synced.split(/\r?\n/).forEach(r => { const m = r.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m) add(+m[1] * 60 + +m[2], m[3]); });
+  else if (plain) plain.split(/\r?\n/).forEach(r => add(null, r));
+  return out;
+}
+/* a word's onset: Whisper stretches a word's start back to the previous word's end, so trust the end more */
+const wStart = w => Math.max(w.s, w.e - (0.18 + 0.075 * w.text.length));
+function timeLyrics(lines, ws) {
+  const flat = []; lines.forEach((l, li) => l.words.forEach((w, wi) => flat.push({ li, wi, n: normWord(w) })));
+  const { pairs } = swAlign(ws.map(w => normWord(w.text)), flat.map(f => f.n));
+  const times = lines.map(l => l.words.map(() => null));
+  for (const [i, j] of pairs) { const f = flat[j]; times[f.li][f.wi] = wStart(ws[i]); }
+  const synced = lines.length && lines[0].t != null;
+  let O = null;
+  if (synced && pairs.length) {
+    let est = pairs.filter(([, j]) => flat[j].wi === 0).map(([i, j]) => lines[flat[j].li].t - wStart(ws[i]));
+    if (est.length < 2) est = pairs.map(([i, j]) => lines[flat[j].li].t + flat[j].wi * .3 - wStart(ws[i]));
+    est.sort((a, b) => a - b); O = est[est.length >> 1];
+    lines.forEach((l, li) => { const p = l.t - O, w = times[li][0]; times[li][0] = w == null || Math.abs(w - p) > .7 ? p : (w + p) / 2; });
+  }
+  lines.forEach((l, li) => {
+    const t = times[li], n = t.length;
+    if (t.every(v => v == null)) return;
+    const next = li + 1 < lines.length ? times[li + 1][0] : null;
+    const first = t.findIndex(v => v != null);
+    let last = n - 1; while (t[last] == null) last--;
+    for (let k = first - 1; k >= 0; k--) t[k] = t[k + 1] - .32;
+    for (let k = last + 1; k < n; k++) { let v = t[k - 1] + .34; if (next != null) v = Math.min(v, next - .12 * (n - k)); t[k] = v; }
+    for (let a = 0; a < n;) {
+      let b = a + 1; while (b < n && t[b] == null) b++;
+      if (b < n && b > a + 1) {
+        const wts = l.words.slice(a, b).map(w => w.length + 2), tot = wts.reduce((x, y) => x + y, 0); let acc = 0;
+        for (let k = a + 1; k < b; k++) { acc += wts[k - a - 1]; t[k] = t[a] + (t[b] - t[a]) * acc / tot; }
+      }
+      a = b;
+    }
+    for (let k = 1; k < n; k++) if (t[k] < t[k - 1] + .08) t[k] = t[k - 1] + .08;
+  });
+  return { times, O, matched: pairs.length };
+}
+function linesFromWords(ws) {
+  const lines = [], times = []; let cur = null;
+  ws.forEach(w => {
+    const s = wStart(w), word = cleanWord(w.text); if (!normWord(word)) return;
+    if (!cur || s - cur.end > .55 || cur.words.length >= 7) { cur = { t: null, words: [], end: 0 }; lines.push(cur); times.push([]); }
+    cur.words.push(word); times[times.length - 1].push(s); cur.end = w.e;
+  });
+  return { lines, times };
+}
+/* every way the lyrics in the clip can fill the scenes: card words, big type, bubble */
+function planWindows(lines, times, dur) {
+  const L = lines.map((l, i) => ({ words: l.words.map((w, k) => ({ w, t: times[i][k] })) }))
+    .filter(l => l.words.length && l.words.every(x => x.t != null) && l.words[0].t >= .2 && l.words[l.words.length - 1].t <= dur - .4);
+  const out = [];
+  for (let i = 0; i < L.length; i++) {
+    const a = L[i].words, n = a.length;
+    const cn = n <= 2 ? 1 : Math.min(3, Math.max(1, Math.round(n / 3)));
+    const card = a.slice(0, cn); let kin = a.slice(cn), k = i + 1;
+    if (kin.length < 2 && L[k]) { kin = kin.concat(L[k].words); k++; }
+    kin = kin.slice(0, 8);
+    if (!kin.length || !L[k]) continue;
+    const p1 = card[0].t, P0 = Math.max(0, p1 - 6.33), intro = p1 - P0;
+    if (intro < 2.64) continue;
+    const bub = L[k].words.slice(0, 5).filter(x => x.t + 5.6 <= dur);
+    if (!bub.length) continue;
+    const g1 = kin[0].t - card[card.length - 1].t, g2 = bub[0].t - kin[kin.length - 1].t;
+    const score = Math.min(intro, 6.3) - Math.max(0, g1 - 1.6) * 1.5 - Math.max(0, g2 - 3) - (g2 < .9 ? 2 : 0) - (kin.length < 3 ? .5 : 0);
+    out.push({ card, kin, bub, P0, score });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+function kinRows(words) {
+  const n = words.length, rows = n <= 2 ? 1 : n <= 4 ? 2 : 3;
+  const tot = words.reduce((s, w) => s + w.length + 1, 0), target = tot / rows, out = [[]]; let acc = 0;
+  words.forEach(w => {
+    if (out[out.length - 1].length && out.length < rows && acc + (w.length + 1) / 2 > target * out.length) out.push([]);
+    out[out.length - 1].push(w); acc += w.length + 1;
+  });
+  return out;
+}
+function applyWindow(c) {
+  const tt = x => +(x.t - c.P0).toFixed(2);
+  CFG.card = c.card.map(x => x.w).join(' '); CFG.t.card = c.card.map(tt);
+  const kw = c.kin.map(x => x.w); kw[kw.length - 1] = '*' + kw[kw.length - 1].toLocaleLowerCase() + '*';
+  CFG.kin = kinRows(kw).map(r => r.join(' ')).join(' / '); CFG.t.kin = c.kin.map(tt);
+  CFG.bub = c.bub.map(x => x.w).join(' '); CFG.t.bub = c.bub.map(tt);
+  CFG.songStart = +c.P0.toFixed(2);
+}
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hsl2hex(h, s, l) {
+  const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return rgb2hex([f(0) * 255, f(8) * 255, f(4) * 255]);
+}
+/* the cover's most vivid hue becomes the accent; grey covers keep the default red */
+function accentFrom(img) {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data, bins = {};
+    for (let i = 0; i < d.length; i += 4) {
+      const [h, s, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]); if (l < .12 || l > .9 || s < .25) continue;
+      const key = Math.round(h * 24) % 24, w = s * s * (1 - Math.abs(l - .5) * 1.2), b = bins[key] || (bins[key] = { w: 0, s: 0, l: 0 });
+      b.w += w; b.s += s * w; b.l += l * w;
+    }
+    let bk = null; for (const k in bins) if (!bk || bins[k].w > bins[bk].w) bk = k;
+    if (!bk || bins[bk].w < 6) return null;
+    const b = bins[bk]; return hsl2hex(bk / 24, clamp(b.s / b.w, .6, .9), clamp(b.l / b.w, .4, .5));
+  } catch (e) { return null; }
+}
+/* which language Whisper should listen for: lyric script, then iTunes genre, then the names, then common words */
+function guessLang(o) {
+  const scripts = [[/[؀-ۿݐ-ݿ]/, 'ar'], [/[֐-׿]/, 'he'], [/[가-힯]/, 'ko'], [/[぀-ヿ]/, 'ja'], [/[一-鿿]/, 'zh'], [/[Ѐ-ӿ]/, 'ru'], [/[ऀ-ॿ]/, 'hi'], [/[Ͱ-Ͽ]/, 'el'], [/[฀-๿]/, 'th']];
+  const sc = t => { for (const [re, l] of scripts) if (re.test(t || '')) return l; return null; };
+  const g = (o.genre || '').toLowerCase();
+  const byGenre = /arab|khaleeji|khaliji|egypt|leban|iraq|maghreb|tarab|mahragan|\brai\b/.test(g) ? 'ar' : /latin|reggaeton|salsa|bachata|cumbia|mexican|flamenco|spanish/.test(g) ? 'es'
+    : /k-pop/.test(g) ? 'ko' : /j-pop|anime|enka/.test(g) ? 'ja' : /french|chanson/.test(g) ? 'fr' : /turkish/.test(g) ? 'tr' : /brazil|sertanejo|mpb|samba|pagode/.test(g) ? 'pt'
+    : /bollywood|indian|punjabi/.test(g) ? 'hi' : /german|schlager/.test(g) ? 'de' : /italian/.test(g) ? 'it' : /persian/.test(g) ? 'fa' : null;
+  const latin = t => {
+    const ws = (t || '').toLowerCase().split(/[^a-zà-ÿ']+/), sets = { en: 'the you and i me my it to is your love', es: 'el la que de y mi tu yo te no me amor', fr: 'le les je tu et de que pas est moi toi', pt: 'o que de e eu você não meu minha amor', de: 'ich du und die der nicht das mich dich', it: 'il che di e non io mi ti sei amore' };
+    let best = null, bn = 3; for (const [l, list] of Object.entries(sets)) { const set = new Set(list.split(' ')); const n = ws.filter(w => set.has(w)).length; if (n > bn) { bn = n; best = l; } }
+    return best;
+  };
+  return sc(o.lyrics) || byGenre || sc(o.title) || sc(o.artist) || sc(o.query) || latin(o.lyrics) || 'en';
+}
+/* Whisper sometimes loops on one word over music: drop third-and-later repeats, give up if one word dominates */
+function cleanHeard(words) {
+  const out = [];
+  for (const w of words) { const n = normWord(w.text); if (!n) continue; const k = out.length; if (k >= 2 && normWord(out[k - 1].text) === n && normWord(out[k - 2].text) === n) continue; out.push(w); }
+  const counts = {}; out.forEach(w => { const n = normWord(w.text); counts[n] = (counts[n] || 0) + 1; });
+  const top = Math.max(0, ...Object.values(counts));
+  return out.length >= 6 && top / out.length > .4 ? [] : out;
+}
+let AUTO = null;
+/* d: {title, artist, lengthSec, synced, plain, words:[{text,s,e}], duration, src} */
+function applyAuto(d) {
+  const lines = parseLyrics(d.synced, d.plain), words = cleanHeard(d.words || []);
+  let lines2 = null, times = null, O = null, source = null, matched = 0;
+  if (lines.length && words.length) {
+    const r = timeLyrics(lines, words); matched = r.matched;
+    if (r.matched >= 3) { lines2 = lines; times = r.times; O = r.O; source = 'lyrics'; }
+  }
+  if (!lines2 && words.length) { const f = linesFromWords(words); lines2 = f.lines; times = f.times; source = 'voice'; }
+  if (!lines2) throw Object.assign(new Error('no-timing'), { code: 'no-timing' });
+  const cands = planWindows(lines2, times, d.duration);
+  if (!cands.length) throw Object.assign(new Error('no-window'), { code: 'no-window' });
+  AUTO = { cands, idx: 0, source };
+  if (d.title) CFG.title = d.title; if (d.artist) CFG.artist = d.artist; if (d.lengthSec) CFG.songLen = Math.round(d.lengthSec);
+  CFG.fileAt = O != null ? Math.max(0, +O.toFixed(2)) : 0; CFG.src = d.src || null;
+  applyWindow(cands[0]); rebuild(); palette(); buildCover();
+  return { source, matched, windows: cands.length, offset: O };
+}
+
+/* ============================== boot ============================== */
+const FONT_SPECS = [FIG(600, 40), FIG(700, 40), FIG(800, 40), BAR(40), PLF(40), MONO(20)];
+const fontsReady = (document.fonts ? Promise.all(FONT_SPECS.map(f => document.fonts.load(f).catch(() => null))) : Promise.resolve())
+  .then(() => new Promise(r => setTimeout(r, 30)));
+
+rebuild(); palette(); buildCover();
+try { initGL(); }
+catch (e) {
+  const d = document.createElement('div'); d.className = 'err';
+  d.textContent = 'المتصفح لا يدعم WebGL2. جرّب Chrome أو Safari حديث.';
+  document.getElementById('screen').appendChild(d);
+  if (RENDER) window.__motion = { error: String(e) };
+  return;
+}
+
+if (RENDER) {
+  let KR = 6;
+  window.__motion = {
+    ready: fontsReady.then(() => { KLAY = null; buildCover(); return true; }),
+    setup(w, h, k) { setSize(w, h); KR = k || 6; KLAY = null; return TL.END; },
+    frame(i, fps) { renderFrame(i / fps, KR, fps); return canvas.toDataURL('image/png'); },
+    still(t) { renderFrame(t, KR, 30); return canvas.toDataURL('image/png'); },
+    async auto(d) {
+      let img = null;
+      if (d.art) img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = d.art; });
+      coverImg = img; if (img) { const ac = accentFrom(img); if (ac) CFG.accent = ac; }
+      const info = applyAuto(d); KLAY = null;
+      return Object.assign(info, { END: TL.END, songStart: CFG.songStart, fileAt: CFG.fileAt, card: CFG.card, kin: CFG.kin, bub: CFG.bub, t: CFG.t, accent: CFG.accent });
+    },
+    guessLang(o) { return guessLang(o); },
+    pick(i) { if (!AUTO || !AUTO.cands[i]) return null; AUTO.idx = i; applyWindow(AUTO.cands[i]); rebuild(); KLAY = null; return { END: TL.END, songStart: CFG.songStart, card: CFG.card, kin: CFG.kin, bub: CFG.bub, t: CFG.t }; },
+    get end() { return TL.END; },
+  };
+  return;
+}
+
+/* ============================== UI ============================== */
+const $ = id => document.getElementById(id);
+const grid = $('grid'), scrub = $('scrub'), clock = $('clock');
+let aspect = '9:16', playing = false, tCur = 0, t0 = 0, needDraw = true, exporting = false;
+let actx = null, audioBuf = null, src = null, aStart = 0, sync = null;
+
+function previewSize() {
+  const rect = canvas.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const long = clamp(Math.round(Math.max(rect.width, rect.height) * dpr / 2) * 2, 640, 1280);
+  return aspect === '9:16' ? [Math.round(long * 9 / 16 / 2) * 2, long] : [long, Math.round(long * 9 / 16 / 2) * 2];
+}
+function applyPreviewSize() { const [w, h] = previewSize(); if (w !== W || h !== H) { setSize(w, h); KLAY = null; } needDraw = true; }
+
+function stopAudio() { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
+function now() { return src && actx ? actx.currentTime - aStart : (performance.now() - t0) / 1000; }
+function play(from) {
+  stopAudio(); from = clamp(from, 0, TL.END - .01);
+  if (audioBuf) {
+    actx = actx || new AudioContext(); actx.resume();
+    src = actx.createBufferSource(); src.buffer = audioBuf; src.connect(actx.destination);
+    const off = CFG.songStart + from;
+    aStart = actx.currentTime + .05 - from;
+    if (off >= 0) src.start(actx.currentTime + .05, off); else { src.start(actx.currentTime + .05 - off, 0); }
+  } else t0 = performance.now() - from * 1000;
+  playing = true; setPlayIcon();
+}
+function pause() { tCur = now(); stopAudio(); playing = false; setPlayIcon(); needDraw = true; }
+function setPlayIcon() { $('icoPlay').hidden = playing; $('icoPause').hidden = !playing; }
+function updateClock() { clock.textContent = fmt(tCur) + ' / ' + fmt(TL.END); scrub.max = TL.END.toFixed(2); if (document.activeElement !== scrub) scrub.value = tCur.toFixed(2); }
+
+function tick() {
+  if (!exporting) {
+    if (playing) {
+      let t = now();
+      if (t >= TL.END) { if (sync) endSync(); play(0); t = 0; }
+      tCur = t; needDraw = true;
+    }
+    if (needDraw) { renderFrame(tCur, 1, 30); needDraw = false; updateClock(); }
+  }
+  requestAnimationFrame(tick);
+}
+
+$('playBtn').addEventListener('click', () => { if (exporting) return; playing ? pause() : play(tCur >= TL.END - .05 ? 0 : tCur); });
+scrub.addEventListener('input', () => { tCur = +scrub.value; if (playing) play(tCur); needDraw = true; });
+
+function setAspect(a) {
+  aspect = a; $('ar916').setAttribute('aria-pressed', a === '9:16'); $('ar169').setAttribute('aria-pressed', a === '16:9');
+  grid.classList.toggle('wide', a === '16:9'); requestAnimationFrame(applyPreviewSize);
+}
+$('ar916').addEventListener('click', () => setAspect('9:16'));
+$('ar169').addEventListener('click', () => setAspect('16:9'));
+window.addEventListener('resize', () => { if (!exporting) applyPreviewSize(); });
+
+/* text fields */
+const fields = { fTitle: 'title', fArtist: 'artist', fCard: 'card', fKin: 'kin', fBub: 'bub' };
+function fillInputs() {
+  for (const [id, k] of Object.entries(fields)) $(id).value = CFG[k];
+  $('fAccent').value = CFG.accent; $('accentHex').textContent = CFG.accent.toUpperCase();
+  $('songStart').value = CFG.songStart; $('startTxt').textContent = fmt((CFG.fileAt || 0) + CFG.songStart);
+  $('songTxt').textContent = CFG.title + ' · ' + CFG.artist;
+}
+for (const [id, k] of Object.entries(fields)) $(id).addEventListener('input', e => {
+  CFG[k] = e.target.value; rebuild(); if (k === 'title') buildCover(); renderCues(); save(); needDraw = true; $('songTxt').textContent = CFG.title + ' · ' + CFG.artist;
+});
+$('fAccent').addEventListener('input', e => { CFG.accent = e.target.value; $('accentHex').textContent = CFG.accent.toUpperCase(); palette(); buildCover(); save(); needDraw = true; });
+$('songStart').addEventListener('change', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= 0) { CFG.songStart = v; $('startTxt').textContent = fmt((CFG.fileAt || 0) + v); save(); if (playing) play(now()); } });
+$('resetBtn').addEventListener('click', () => { CFG = clone(DEF); coverImg = null; audioBuf = null; AUTO = null; $('coverIn').value = ''; $('autoTools').hidden = true; $('autoSteps').hidden = true; note(''); $('audioStatus').className = 'status'; $('audioStatus').textContent = 'بدون صوت: المعاينة صامتة'; rebuild(); palette(); buildCover(); fillInputs(); renderCues(); save(); needDraw = true; });
+$('coverIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => { coverImg = img; buildCover(); needDraw = true; }; img.src = URL.createObjectURL(f);
+});
+
+/* audio */
+$('audioIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const st = $('audioStatus'); st.className = 'status'; st.textContent = 'جاري قراءة الملف…';
+  try {
+    actx = actx || new AudioContext();
+    audioBuf = await actx.decodeAudioData(await f.arrayBuffer());
+    CFG.songLen = Math.round(audioBuf.duration);
+    st.className = 'status ok'; st.textContent = 'تم: ' + fmt(audioBuf.duration) + ' — اضغط تشغيل';
+    pause(); tCur = 0; needDraw = true;
+  } catch (err) { audioBuf = null; st.textContent = 'تعذّر فتح الملف. جرّب mp3 أو m4a.'; }
+});
+
+/* cue editor + tap sync */
+const GROUP_NAMES = { card: 'بطاقة الكلمات', kin: 'النص الضخم', bub: 'الفقاعة' };
+function order() { const o = []; ['card', 'kin', 'bub'].forEach(g => CUES[g].forEach((c, i) => o.push({ g, i, w: c.w }))); return o; }
+function renderCues() {
+  const box = $('cues'); box.textContent = '';
+  const nextKey = sync ? order()[sync.k] : null;
+  ['card', 'kin', 'bub'].forEach(gk => {
+    const grp = document.createElement('div'); grp.className = 'cue-group';
+    const b = document.createElement('b'); b.textContent = GROUP_NAMES[gk]; grp.appendChild(b);
+    const row = document.createElement('div'); row.className = 'cue-row';
+    CUES[gk].forEach((c, i) => {
+      const lab = document.createElement('label'); lab.className = 'cue' + (nextKey && nextKey.g === gk && nextKey.i === i ? ' next' : '');
+      const sp = document.createElement('span'); sp.textContent = c.w;
+      const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.01'; inp.min = '0'; inp.value = c.t.toFixed(2); inp.id = `cue-${gk}-${i}`;
+      inp.setAttribute('aria-label', `توقيت ${c.w} بالثواني`);
+      inp.addEventListener('change', () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { CFG.t[gk][i] = v; rebuild(); save(); needDraw = true; updateClock(); } });
+      lab.append(sp, inp); row.appendChild(lab);
+    });
+    grp.appendChild(row); box.appendChild(grp);
+  });
+}
+function startSync() {
+  sync = { k: 0 }; $('tapBtn').hidden = false; $('syncBtn').textContent = 'إلغاء المزامنة';
+  $('syncStatus').textContent = audioBuf ? 'اضغط مع كل كلمة وهي تُغنّى' : 'بدون ملف صوت: شغّل الأغنية من جهاز آخر واضغط مع الكلمات';
+  updateTap(); renderCues(); play(0);
+}
+function endSync(done) {
+  sync = null; $('tapBtn').hidden = true; $('syncBtn').textContent = 'ابدأ المزامنة بالنقر';
+  $('syncStatus').textContent = done ? 'حُفظت التوقيتات الجديدة' : ''; renderCues(); save();
+}
+function updateTap() { const o = order(); if (sync) $('tapWord').textContent = o[sync.k] ? o[sync.k].w : ''; }
+function tap() {
+  if (!sync) return; const o = order(), it = o[sync.k]; if (!it) return;
+  CFG.t[it.g][it.i] = +now().toFixed(2); sync.k++;
+  for (let j = sync.k; j < o.length; j++) { const prev = j ? CFG.t[o[j - 1].g][o[j - 1].i] : 0; if (CFG.t[o[j].g][o[j].i] <= prev) CFG.t[o[j].g][o[j].i] = +(prev + .3).toFixed(2); }
+  rebuild();
+  if (sync.k >= o.length) endSync(true); else { updateTap(); renderCues(); }
+}
+$('syncBtn').addEventListener('click', () => sync ? endSync(false) : startSync());
+$('tapBtn').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && sync) { e.preventDefault(); tap(); }
+  else if (e.code === 'Space' && !/INPUT|BUTTON/.test(document.activeElement.tagName) && !exporting) { e.preventDefault(); $('playBtn').click(); }
+});
+
+/* export */
+let DL = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { DL = d; }).catch(() => {}); } catch (e) {}
+function pickMime() {
+  if (typeof MediaRecorder === 'undefined') return null;
+  return ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4;codecs=avc1', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || null;
+}
+$('exportBtn').addEventListener('click', async () => {
+  const mime = pickMime(), out = $('result');
+  if (!mime || !canvas.captureStream) { out.hidden = false; out.className = 'result err'; out.textContent = 'المتصفح لا يدعم تسجيل الفيديو. استخدم Chrome أو Safari حديث على الكمبيوتر أو الجوال.'; return; }
+  if (sync) endSync(false);
+  pause(); exporting = true; $('exportBtn').disabled = true; out.hidden = true; $('progress').hidden = false;
+  const [ew, eh] = aspect === '9:16' ? [1080, 1920] : [1920, 1080];
+  setSize(ew, eh); KLAY = null; renderFrame(0, 1, 30);
+  const stream = canvas.captureStream(30);
+  let ac2 = null, s2 = null;
+  if (audioBuf) {
+    ac2 = new AudioContext(); const dest = ac2.createMediaStreamDestination();
+    s2 = ac2.createBufferSource(); s2.buffer = audioBuf; s2.connect(dest); stream.addTrack(dest.stream.getAudioTracks()[0]);
+  }
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6, audioBitsPerSecond: 256e3 });
+  const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => rec.onstop = r);
+  rec.start(250);
+  let clockFn;
+  if (ac2) { await ac2.resume(); const at = ac2.currentTime + .15; s2.start(at, CFG.songStart); clockFn = () => ac2.currentTime - at; }
+  else { const p0 = performance.now() + 150; clockFn = () => (performance.now() - p0) / 1000; }
+  $('exportInfo').textContent = 'جارٍ التسجيل… اترك الصفحة مفتوحة';
+  await new Promise(res => {
+    const step = () => {
+      const t = clockFn();
+      renderFrame(clamp(t, 0, TL.END - .001), 2, 30);
+      $('barFill').style.width = (clamp(t / TL.END) * 100).toFixed(1) + '%';
+      if (t >= TL.END + .1) return res();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  rec.stop(); await stopped;
+  if (s2) { try { s2.stop(); } catch (e) {} ac2.close(); }
+  const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+  const blob = new Blob(chunks, { type: mime.split(';')[0] }), url = URL.createObjectURL(blob);
+  out.hidden = false; out.className = 'result'; out.textContent = '';
+  const name = 'dark-red-motion.' + ext, label = 'حفظ الفيديو (' + (blob.size / 1048576).toFixed(1) + ' م.ب، ' + ext.toUpperCase() + ')';
+  if (DL) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label;
+    const note = document.createElement('div'); note.className = 'status';
+    b.addEventListener('click', async () => {
+      note.textContent = '';
+      try { const r = await DL.save({ filename: name, data: blob }); note.textContent = r.status === 'saved' ? 'تم الحفظ.' : 'تم الإرسال.'; }
+      catch (err) { note.textContent = err && err.code === 'declined' ? 'أُلغي الحفظ.' : err && err.code === 'rate_limited' ? 'انتظر لحظة ثم اضغط مرة ثانية.' : 'الحفظ غير متاح هنا.'; }
+    });
+    out.append(b, note);
+  } else {
+    const a = document.createElement('a'); a.href = url; a.download = name; a.textContent = label;
+    out.append('جاهز: ', a);
+  }
+  if (ext === 'webm') out.append(' تيك توك يقبل webm من الكمبيوتر، وعلى الآيفون استخدم Safari ليطلع mp4.');
+  $('exportInfo').textContent = ''; $('progress').hidden = true; $('barFill').style.width = '0';
+  exporting = false; $('exportBtn').disabled = false; applyPreviewSize(); tCur = 0; needDraw = true;
+});
+
+/* song search: iTunes (official 30 s previews), LRCLIB (timed lyrics), Whisper in the browser (word timing) */
+const enc = encodeURIComponent;
+const cleanTitle = s => (s || '').replace(/\s*[(\[][^)\]]*(feat|ft\.|with|remaster|version|edit|live|mix)[^)\]]*[)\]]/ig, '').trim();
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw Object.assign(new Error('http ' + r.status), { status: r.status }); return r.json(); }
+/* iTunes drops its CORS header for browsers, so search goes through JSONP */
+function jsonp(url) {
+  return new Promise((res, rej) => {
+    const cb = '__itunes_' + Math.random().toString(36).slice(2), s = document.createElement('script');
+    const done = () => { clearTimeout(tm); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); };
+    const tm = setTimeout(() => { done(); rej(new TypeError('timeout')); }, 15000);
+    window[cb] = d => { done(); res(d); };
+    s.onerror = () => { done(); rej(new TypeError('blocked')); };
+    s.crossOrigin = 'anonymous'; s.src = url + '&callback=' + cb; document.head.appendChild(s);
+  });
+}
+async function searchSongs(q) {
+  const u = c => `https://itunes.apple.com/search?media=music&entity=song&limit=8&term=${enc(q)}${c ? '&country=' + c : ''}`;
+  let res = ((await jsonp(u(''))).results || []).filter(x => x.previewUrl);
+  if (!res.length) res = ((await jsonp(u('sa'))).results || []).filter(x => x.previewUrl);
+  return res;
+}
+async function findLyrics(t) {
+  const dur = Math.round((t.trackTimeMillis || 0) / 1000), base = 'https://lrclib.net/api/', title = cleanTitle(t.trackName);
+  try {
+    const r = await fetch(`${base}get?track_name=${enc(t.trackName)}&artist_name=${enc(t.artistName)}&album_name=${enc(t.collectionName || '')}&duration=${dur}`);
+    if (r.ok) { const j = await r.json(); if (j.syncedLyrics || j.plainLyrics) return j; }
+  } catch (e) {}
+  const ok = x => x && (x.syncedLyrics || x.plainLyrics);
+  let pool = (await getJSON(`${base}search?track_name=${enc(title)}&artist_name=${enc(t.artistName)}`).catch(() => [])).filter(ok);
+  if (!pool.length) pool = (await getJSON(`${base}search?q=${enc(title + ' ' + t.artistName)}`).catch(() => [])).filter(ok);
+  pool.sort((a, b) => (!!b.syncedLyrics - !!a.syncedLyrics) || Math.abs(a.duration - dur) - Math.abs(b.duration - dur));
+  return pool[0] || null;
+}
+function loadImage(url) { return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = url; }); }
+async function loadPreview(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('preview ' + r.status);
+  actx = actx || new AudioContext();
+  return actx.decodeAudioData(await r.arrayBuffer());
+}
+const ASR = {};
+const BIG_LANGS = ['ar', 'fa', 'he', 'hi', 'ko', 'ja', 'zh', 'th', 'el', 'ru'];
+const asrModel = lang => BIG_LANGS.includes(lang) ? 'onnx-community/whisper-small_timestamped' : 'onnx-community/whisper-base_timestamped';
+async function getASR(model, onProgress) {
+  if (ASR[model]) return ASR[model];
+  const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
+  T.env.allowLocalModels = false;
+  // one thread: under cross-origin isolation onnxruntime would start a worker from the CDN, which browsers refuse
+  try { T.env.backends.onnx.wasm.numThreads = 1; T.env.backends.onnx.wasm.proxy = false; } catch (e) {}
+  const files = {};
+  ASR[model] = await T.pipeline('automatic-speech-recognition', model, {
+    dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, device: 'wasm',
+    progress_callback: e => {
+      if (e.status !== 'progress' || !e.total) return;
+      files[e.file] = [e.loaded, e.total];
+      let a = 0, b = 0; for (const k in files) { a += files[k][0]; b += files[k][1]; }
+      onProgress && onProgress(Math.round(a / b * 100) + '%');
+    },
+  });
+  return ASR[model];
+}
+async function transcribe(buf, lang, onProgress) {
+  const asr = await getASR(asrModel(lang), onProgress);
+  onProgress && onProgress('…');
+  const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000);
+  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const opts = { return_timestamps: 'word', chunk_length_s: 30, task: 'transcribe' }; if (lang) opts.language = lang;
+  const out = await asr(pcm, opts);
+  return (out.chunks || []).map(c => ({ text: (c.text || '').trim(), s: c.timestamp[0] || 0, e: c.timestamp[1] != null ? c.timestamp[1] : (c.timestamp[0] || 0) + .3 })).filter(w => w.text);
+}
+
+let busy = false;
+const stepEl = id => $('st-' + id);
+function step(id, state, txt) { const li = stepEl(id); li.className = state || ''; li.querySelector('span').textContent = txt || ''; }
+function note(msg) { $('autoNote').textContent = msg || ''; }
+function blockedMsg() { return 'المتصفح منع الاتصال بمصادر الأغاني من هنا. البحث يشتغل لما تُفتح الصفحة من رابط عادي (مثل GitHub Pages)، أو أرسل اسم الأغنية لـClaude في المحادثة ويرجّع لك الفيديو جاهز.'; }
+function renderResults(list) {
+  const box = $('results'); box.textContent = '';
+  if (!list.length) { note('ما لقيت أغنية بهذا الاسم. جرّب تكتب اسم الفنان معها.'); return; }
+  list.forEach(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'result-item';
+    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.crossOrigin = 'anonymous'; img.src = t.artworkUrl100; img.onerror = () => { img.style.visibility = 'hidden'; };
+    const meta = document.createElement('span'); meta.className = 'meta';
+    const bt = document.createElement('b'); bt.textContent = t.trackName; const sm = document.createElement('small'); sm.textContent = t.artistName + (t.collectionName ? ' · ' + t.collectionName : '');
+    meta.append(bt, sm);
+    const du = document.createElement('span'); du.className = 'dur'; du.textContent = fmt((t.trackTimeMillis || 0) / 1000);
+    b.append(img, meta, du); b.addEventListener('click', () => runSong(t)); box.appendChild(b);
+  });
+}
+$('searchForm').addEventListener('submit', async e => {
+  e.preventDefault(); const q = $('q').value.trim(); if (!q || busy) return;
+  note('جارٍ البحث…'); $('results').textContent = '';
+  try { const list = await searchSongs(q); note(''); renderResults(list); }
+  catch (err) { note(err && err.status ? 'خدمة البحث ما ردّت، جرّب بعد شوي.' : blockedMsg()); }
+});
+async function runSong(t) {
+  if (busy) return; busy = true; pause(); if (sync) endSync(false);
+  $('results').textContent = ''; $('autoSteps').hidden = false; $('autoTools').hidden = true; note('');
+  ['lyr', 'aud', 'sync', 'ready'].forEach(k => step(k));
+  try {
+    step('lyr', 'active');
+    const lyr = await findLyrics(t).catch(() => null);
+    step('lyr', lyr ? 'done' : 'fail', lyr ? (lyr.syncedLyrics ? 'مع التوقيت' : 'نص فقط') : 'غير موجودة');
+    step('aud', 'active');
+    const art = (t.artworkUrl100 || '').replace(/\/\d+x\d+bb\./, '/600x600bb.');
+    const [buf, img] = await Promise.all([loadPreview(t.previewUrl), loadImage(art).catch(() => null)]);
+    step('aud', 'done', fmt(buf.duration));
+    const lyrText = lyr ? (lyr.syncedLyrics || lyr.plainLyrics || '') : '';
+    const lang = guessLang({ lyrics: lyrText, genre: t.primaryGenreName, title: t.trackName, artist: t.artistName, query: $('q').value });
+    const big = BIG_LANGS.includes(lang);
+    step('sync', 'active', big ? 'تحميل نموذج أكبر لهذه اللغة (حوالي 250 م.ب، مرة وحدة)' : 'تحميل النموذج');
+    let words = [];
+    try { words = await transcribe(buf, lang, p => step('sync', 'active', p === '…' ? 'يسمع الأغنية…' : 'تحميل النموذج ' + p)); step('sync', 'done', words.length + ' كلمة'); }
+    catch (err) { console.warn('speech model:', err); step('sync', 'fail', 'تعذّر'); }
+    step('ready', 'active');
+    audioBuf = buf; coverImg = img;
+    if (img) { const ac = accentFrom(img); if (ac) CFG.accent = ac; }
+    const info = applyAuto({
+      title: cleanTitle(t.trackName), artist: t.artistName, lengthSec: (t.trackTimeMillis || 0) / 1000,
+      synced: lyr && lyr.syncedLyrics, plain: lyr && lyr.plainLyrics, words, duration: buf.duration,
+      src: { preview: t.previewUrl, art },
+    });
+    step('ready', 'done');
+    fillInputs(); renderCues(); save(); $('autoTools').hidden = false; $('durTxt').textContent = Math.round(TL.END);
+    $('audioStatus').className = 'status ok'; $('audioStatus').textContent = 'مقطع الأغنية الرسمي (30 ثانية)';
+    note(info.source === 'lyrics'
+      ? 'جاهز. إذا حسيت الكلمات تسبق الغناء أو تتأخر عنه، استخدم الأزرار فوق أو المزامنة بالنقر.'
+      : 'ما لقيت الكلمات الرسمية، فاستخدمت الكلمات كما سمعها النموذج. تقدر تصححها من «النصوص والألوان».');
+    KLAY = null; play(0);
+  } catch (err) {
+    ['lyr', 'aud', 'sync', 'ready'].forEach(k => { if (stepEl(k).className === 'active') step(k, 'fail'); });
+    note(err && err.code === 'no-window' ? 'الجزء المتاح من الأغنية ما فيه كلمات كافية للموشن. جرّب أغنية ثانية.'
+      : err && err.code === 'no-timing' ? 'ما قدرت أضبط الكلمات على الصوت. ارفع ملف الأغنية واستخدم المزامنة بالنقر.'
+      : (err instanceof TypeError ? blockedMsg() : 'صار خطأ أثناء التجهيز. جرّب مرة ثانية.'));
+  } finally { busy = false; }
+}
+function shiftCues(d) {
+  ['card', 'kin', 'bub'].forEach(g => { CFG.t[g] = CFG.t[g].map(v => +Math.max(0, v + d).toFixed(2)); });
+  rebuild(); renderCues(); save(); if (playing) play(Math.max(0, now() - 1.5)); else needDraw = true;
+}
+$('nudgeEarly').addEventListener('click', () => shiftCues(-.1));
+$('nudgeLate').addEventListener('click', () => shiftCues(.1));
+$('nextWin').addEventListener('click', () => {
+  if (!AUTO || AUTO.cands.length < 2) { note('ما فيه جزء ثاني مناسب داخل مقطع الأغنية.'); return; }
+  AUTO.idx = (AUTO.idx + 1) % AUTO.cands.length; applyWindow(AUTO.cands[AUTO.idx]); rebuild();
+  fillInputs(); renderCues(); save(); KLAY = null; note('الجزء ' + (AUTO.idx + 1) + ' من ' + AUTO.cands.length); play(0);
+});
+/* a song picked earlier: bring its clip and cover back (no new timing needed) */
+async function restoreSong() {
+  if (!CFG.src || !CFG.src.preview) return;
+  try {
+    const [buf, img] = await Promise.all([loadPreview(CFG.src.preview), CFG.src.art ? loadImage(CFG.src.art).catch(() => null) : null]);
+    audioBuf = buf; if (img) { coverImg = img; buildCover(); }
+    $('audioStatus').className = 'status ok'; $('audioStatus').textContent = 'مقطع الأغنية الرسمي (30 ثانية)'; needDraw = true;
+  } catch (e) {}
+}
+
+/* start */
+fillInputs(); renderCues(); applyPreviewSize(); updateClock(); $('durTxt').textContent = Math.round(TL.END);
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+fontsReady.then(() => { KLAY = null; buildCover(); needDraw = true; restoreSong(); if (reduce) { tCur = 10.8; setPlayIcon(); } else play(0); });
+setPlayIcon(); tCur = reduce ? 10.8 : 0;
+requestAnimationFrame(tick);
+})();
+</script>
